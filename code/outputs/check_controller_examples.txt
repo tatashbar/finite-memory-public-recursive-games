@@ -1,0 +1,8 @@
+$ python3 check_controller_examples.py
+H=1: exact chosen classifier errors (all live, all-N word) 1/2, 1/2
+H=2: exact chosen classifier errors (all live, all-N word) 1/2, 1/4
+N/G/F H=2: live-prefix mass 9/16; reference / Force / safe max BR 0 / -1 / 0; after hidden-action coarsening both deviation live-word masses 1
+Same positive support: terminal mass 1 even at 1/1009; Never mass 1 at probability zero
+Fair independent L/R product: terminal probability 2/5, Never 3/5, tester cap -2/5
+PASS 62305 exact assertions
+Groups: BR certificate=38, chain=2649, classifier=6, hidden=4, native rows=91, prefix=59078, product security=408, signed=27, support=4

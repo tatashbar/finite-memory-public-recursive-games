@@ -1,0 +1,45 @@
+$ python3 finite_controller_exact.py
+Exact computations for the finite public-controller theorem (Python 3.11.0)
+Part A. Examples of Section 8
+  N/G/F game: reference fair N/G: honest law Gate 1, payoffs (-1,-1); honest survival through H dates = (3/4)^H for H = 1..6 (from the Never mass of the N,N suffix)
+  best-response value of each player against the reference = 0 (attained by always N, Never mass 1); brute force and LP agree; the LP without the sure-Never rows would give -1
+  opponent playing F at once caps each player at -1 = lowest payoff of the game, so the minimizing value is -1
+  coarsened data: both always-N deviations put mass 1 on the single live word (honest mass (3/4)^H); a classifier tagging player 1 with probability r has errors r and 1-r, max >= 1/2 (equality at r = 1/2)
+  L/R game, fair independent opponents: settlement 2/5 and Never 3/5 from L against the tester rows 0, 1, 1/2, 1/3; f(R) = 0; L-renewal probability 3/8; (1/4)/(1-3/8) = 2/5; tester best response -2/5 (brute force and LP)
+  stationary independent opponents (p, q) on the grid of twelfths: tester value = -2z/(1+z) with z = min(pq,(1-p)(1-q)) <= 1/4; minimum -2/5 at p = q = 1/2; LP = brute force at all 169 points; the operator of Lemma 4.1 maps v(L) = -2/5 to -2/5 (grid)
+  shared fair bit for the two opponents: match probability 1/2 for either tester label; tester value -2/3 (settlement 2/3, Never 1/3)
+Part C. Reference fair N/G against 'copy H dates then N,N' and 'copy H dates then F,F'
+  H | suffix | TV(mark law) | payoff error | BR values (brute, LP) | max BR error
+  1 | NN | 3/4 | 3/4 | ('0', '0') (both methods) | 0
+  1 | FF | 3/4 | 0 | ('-1', '-1') (both methods) | 1
+  2 | NN | 9/16 | 9/16 | ('0', '0') (both methods) | 0
+  2 | FF | 9/16 | 0 | ('-1', '-1') (both methods) | 1
+  3 | NN | 27/64 | 27/64 | ('0', '0') (both methods) | 0
+  3 | FF | 27/64 | 0 | ('-1', '-1') (both methods) | 1
+  4 | NN | 81/256 | 81/256 | ('0', '0') (both methods) | 0
+  4 | FF | 81/256 | 0 | ('-1', '-1') (both methods) | 1
+  5 | NN | 243/1024 | 243/1024 | ('0', '0') (both methods) | 0
+  5 | FF | 243/1024 | 0 | ('-1', '-1') (both methods) | 1
+  6 | NN | 729/4096 | 729/4096 | ('0', '0') (both methods) | 0
+  6 | FF | 729/4096 | 0 | ('-1', '-1') (both methods) | 1
+  10 | NN | 59049/1048576 | 59049/1048576 | ('0', '0') (LP only) | 0
+  10 | FF | 59049/1048576 | 0 | ('-1', '-1') (LP only) | 1
+  20 | NN | 3486784401/1099511627776 | 3486784401/1099511627776 | ('0', '0') (LP only) | 0
+  20 | FF | 3486784401/1099511627776 | 0 | ('-1', '-1') (LP only) | 1
+  reference: honest law Gate 1, payoffs (-1,-1), best responses (0, 0)
+Part B. Finite public controllers on random recursive games: brute force against the LP of Section 9
+  360 random games with a random 2-mode public controller (2 or 3 players, 2 or 3 states, 2 or 3 actions; Never payoff above, below or among the terminal payoffs)
+  810 tester MDPs, 3480 product states, 30420 deterministic stationary policies evaluated: brute-force value = exact LP value at every product state, each LP with an exact primal-dual certificate
+  honest payoffs: absorbing-chain value = one-action LP value in 810 cases
+  cases with Never above all payoffs whose best response keeps positive Never mass: 25
+  cases with Never below all payoffs where the tester could stay live forever but the best response settles with positive probability: 9
+  cases where dropping the sure-Never rows changes the LP answer: 43
+  N/G/F game with Never payoff -2 (never settling is the worst outcome): best response -1 against the reference and against 'copy 2 dates then N,N' (the tester settles by F), brute force = LP
+  self-loop with terminal chance p: settlement 1 for p = 1/2, 1/17, 1/1009, 10^-9 and 0 for p = 0
+Part D. Lemma 5.1: best deterministic label map against the worst pure unilateral prefix strategy
+  N/G/F game, A = {all-N word of length H}, H = 1..4: mu_0(A) = (1/4)^H, best label error = (1/2)^H = (N-1) sqrt(mu_0(A)): the bound of Lemma 5.1 holds with equality
+  check of the dynamic program: enumeration of all 128 pure prefix strategies gives the same worst misattribution
+  identity mu_i(h) mu_j(h) = mu_0(h) mu_ij(h): 18680 exact leaf checks (random games, history-dependent reference rows, random pure strategies)
+  426 sets A in random games (N = 2, 3; H = 1, 2; 2 states; 2 actions; |A| <= 8): best label error^2 <= (N-1)^2 mu_0(A) in every case; 90 sets of honest mass 0 are attributed without error
+  largest ratio (best error)^2 / ((N-1)^2 mu_0(A)) = 2/3 (about 0.6667) in N=2 H=1 game 5 random (|A| = 3, error 2/3, mu_0(A) = 2/3)
+PASS: 504239 exact checks

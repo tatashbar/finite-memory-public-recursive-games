@@ -1,0 +1,797 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,array}
+\usepackage{enumitem}
+\usepackage[hidelinks,hyperfootnotes=false,pdftitle={Finite Memory in Public Recursive Games},pdfauthor={Tohid Atashbar}]{hyperref}
+\usepackage{etoolbox}
+\DeclareTextCommandDefault{\textasteriskcentered}{\ensuremath{*}}
+\DeclareTextCommandDefault{\textbullet}{\ensuremath{\bullet}}
+\DeclareTextCommandDefault{\textsection}{\ensuremath{\mathsection}}
+\renewcommand{\baselinestretch}{1.213}
+\AtBeginEnvironment{table}{\renewcommand{\baselinestretch}{1}\selectfont}
+\makeatletter
+\renewcommand\@biblabel[1]{}
+\renewenvironment{thebibliography}[1]{\section*{References}%
+  \list{}{\usecounter{enumiv}\setlength{\labelwidth}{0pt}\setlength{\labelsep}{0pt}\setlength{\leftmargin}{1.5em}%
+  \setlength{\itemindent}{-1.5em}\setlength{\itemsep}{3pt}\setlength{\parsep}{0pt}}%
+  \sloppy\clubpenalty4000\widowpenalty4000\sfcode`\.=\@m}{\endlist}
+\makeatother
+\setlength{\tabcolsep}{4.5pt}
+\setlength{\emergencystretch}{3em}
+\makeatletter\g@addto@macro\UrlBreaks{\do\_}\makeatother
+\urlstyle{tt}
+\renewcommand{\labelitemi}{$\bullet$}
+
+\newtheorem{mainthm}{Theorem}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\BR}{\operatorname{BR}}
+\newcommand{\Reg}{\operatorname{Reg}}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\Never}{\mathsf{Never}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\cH}{\mathcal{H}}
+\newcommand{\cO}{\mathcal{O}}
+\newcommand{\cR}{\mathcal{R}}
+\newcommand{\cF}{\mathcal{F}}
+\newcommand{\cG}{\mathcal{G}}
+\newcommand{\cD}{\mathcal{D}}
+\newcommand{\sW}{\mathsf{W}}
+\newcommand{\sG}{\mathsf{G}}
+\newcommand{\sF}{\mathsf{F}}
+
+\title{Finite Memory in Public Recursive Games}
+\author{Tohid Atashbar\thanks{The views expressed in this paper are those of the author and do not necessarily
+represent the views of the IMF, its Executive Board, or IMF management.}}
+\date{Version v1.0, 11 December 2026}
+
+\makeatletter
+\renewcommand{\@fnsymbol}[1]{\ensuremath{\ifcase#1\or *\or \dagger\or \ddagger\else\@ctrerr\fi}}
+\makeatother
+\begin{document}
+\lefthyphenmin=2 \righthyphenmin=3
+\maketitle
+
+\begin{abstract}
+\noindent
+We study finite recursive games with publicly observed actions: no payoff while play continues, a bounded payoff and a mark when play settles, and a fixed payoff vector if play never settles. A finite public controller is a profile in which a public mode with finitely many values, updated deterministically by the observed actions and states, selects independent mixed actions. We prove that every strategy profile can be approximated by a finite public controller that preserves, within any accuracy, the outcome law, the payoffs, and every player's best-response value against unrestricted deviations, from above and below. Play may never settle with positive probability, and a best response may be to stay in play forever. The proof combines finite punishments by independent opponents, a deterministic rule that attributes a rare public history to a deviator (a form of a theorem of Alon, Gunby, He, Shmaya and Solan), and finite continuations that never settle. With rational data, the payoffs and best-response values of finite public controllers are computed exactly by linear systems and linear programs, so strict feasibility problems are semidecidable. We do not prove existence of approximate equilibria, and we give no explicit bound on the size of the controller.
+\end{abstract}
+
+\noindent\textbf{Keywords:} stochastic games; recursive games; finite-memory strategies; public monitoring; Nash equilibrium; best response; identifying a deviator; semidecidability.
+
+\noindent\textbf{JEL codes:} C72, C73.
+
+\section{Introduction}\label{sec:intro}
+
+A strategy profile of a stochastic game may depend on the whole public history in an arbitrary way. For many questions it would be convenient to replace it by a profile with finite memory: a finite set of public modes, a deterministic rule that updates the mode after each observed transition, and for each mode and state a mixed action of each player, drawn with the player's own independent coin. We call such a profile a \emph{finite public controller}. We ask whether every profile can be replaced by a finite public controller without changing, beyond a given accuracy, the three things that matter for incentives: the law of the outcome under prescribed play, the payoffs, and every player's best-response value against unrestricted deviations.
+
+We answer this for \emph{recursive games} with publicly observed actions (Section~\ref{sec:model}). There are finitely many players, states and actions; at each date the players choose actions simultaneously, the executed action tuple and the next state are publicly observed, and nothing is paid while play continues. When play settles, a bounded payoff vector and a mark from a finite alphabet are drawn; if play never settles, the players receive a fixed payoff vector. Theorem~\ref{thm:main} says that for every profile $\sigma$ and every $\eta>0$ there is a finite public controller $\widehat\sigma$ whose outcome law is within $\eta$ of that of $\sigma$ in total variation, whose payoffs are within $\eta$ of those of $\sigma$, and whose best-response value for every player is within $\eta$ of that under $\sigma$, from above and from below. In particular an $e$-equilibrium is approximated by $(e+2\eta)$-equilibria that are finite public controllers (Corollary~\ref{cor:regret}).
+
+\paragraph{What was known.} When play ends almost surely under every profile, as in the stopping games of \hyperlink{cite.bht2026}{Brice et~al.} (\hyperlink{cite.bht2026}{2026}), the probability that play is still running after $k$ dates is bounded by a geometric sequence uniformly over all profiles. Then copying a profile for a long time and switching to memoryless play afterwards changes the payoffs and the deviation values only a little; this is Lemma~6 of \hyperlink{cite.bht2026}{Brice et~al.} (\hyperlink{cite.bht2026}{2026}), stated there for Nash equilibria, together with an algorithm for the approximate constrained existence problem in stopping games. Under discounting the distant future has small weight, and the approximation of strategies by finite automata goes back to \hyperlink{cite.ks1988}{Kalai and Stanford} (\hyperlink{cite.ks1988}{1988}). In quitting games, where the only public history before settlement is the date, every profile can be compressed to a finite clock with explicit bounds on the change of payoffs and of unrestricted best-response values; this is in the notes of \hyperlink{cite.gershuni2026}{Gershuni} (\hyperlink{cite.gershuni2026}{2026}), and a compression of profiles with a rate for the regret is in Section~8 of \hyperlink{cite.atashbar2026a}{Atashbar} (\hyperlink{cite.atashbar2026a}{2026a}).
+
+\paragraph{What is added.} We treat games in which play may never settle with positive probability. There, truncation fails: a history that is unlikely under prescribed play may be likely after a deviation, and a best response may consist in staying in play forever. Example~\ref{ex:cutoff} gives a two-player game in which copying a profile up to a date $H$ and then punishing changes the outcome law by $(3/4)^H$ but lowers each player's best-response value by $1$, for every $H$. Theorem~\ref{thm:main} preserves the best-response values in both directions in this setting. The upper bound must hold against every deviation, of unbounded duration; the lower bound requires that a player who could gain by staying in play forever under $\sigma$ can still do so under $\widehat\sigma$.
+
+\paragraph{The construction.} The controller copies $\sigma$ for $H$ dates and then installs one of finitely many continuations, chosen by the public history of length $H$. It uses three tools.
+\begin{enumerate}[label=(\roman*),leftmargin=2em,itemsep=1pt,topsep=3pt]
+\item Lemma~\ref{lem:security}: for each player $i$, a finite public controller of the other players, with independent actions, holds $i$ to within any tolerance of its independent minmax value from every state. A stronger statement, with one mode, is in the companion paper \hyperlink{cite.atashbar2026b}{Atashbar} (\hyperlink{cite.atashbar2026b}{2026b}); we give a direct proof of the form we need.
+\item Lemma~\ref{lem:classifier}: a deterministic map from public histories of length $H$ to players such that, under any unilateral deviation of player $i$, the probability that the history falls in a set $A$ and is attributed to another player is at most $(N-1)\sqrt{\mu_0(A)}$, where $\mu_0(A)$ is the probability of $A$ under $\sigma$ and $N$ is the number of players. This is a form of Theorem~2.6 of \hyperlink{cite.aghss2024}{Alon et~al.} (\hyperlink{cite.aghss2024}{2024}), and we follow their proof.
+\item Lemma~\ref{lem:never}: finite continuations, built from a path of $\sigma$ (or of a selected deviation) that never settles, under which prescribed play never settles, every target player is held to within any given tolerance of the limit of its continuation values along that path, and every target can obtain its payoff for never settling by staying inside the prescribed supports.
+\end{enumerate}
+The continuations of (iii) are used both under prescribed play and under one selected near-best deviation for each player; this gives the lower bound.
+
+\paragraph{Finite controllers are computable.} For a finite public controller the mark law and the payoffs are computed from a finite absorbing Markov chain, and each best-response value is obtained from the unique optimal solution of a finite linear program (Proposition~\ref{prop:eval}). With rational data, finite public controllers with rational mixed actions suffice, and every problem described by finitely many strict polynomial inequalities in mark probabilities, payoffs and best-response values is semidecidable (Corollary~\ref{cor:semidec}). Proposition~\ref{prop:tests} extends Theorem~\ref{thm:main} to finitely many selected deviations of each player, whose outcome laws are also preserved.
+
+\paragraph{Limits.} We do not prove existence of approximate equilibria: the input is a given profile. We give no explicit bound on the number of modes in terms of $\eta$; a bound that depends only on the game and on $\eta$ exists by Corollary~\ref{cor:sizebound}, but our proof gives no value for it. The incentive statement concerns best responses at the start of the game, not subgame perfection. The executed actions must be publicly observed: Example~\ref{ex:coarse} shows that the attribution step fails when the executed actions are hidden. No public randomization device is used. Section~\ref{sec:limits} lists all limits.
+
+\paragraph{Organization.} Section~\ref{sec:lit} describes related work. Section~\ref{sec:model} defines the model and states Theorem~\ref{thm:main}. Sections~\ref{sec:security}, \ref{sec:classifier} and~\ref{sec:never} prove the three tools, and Section~\ref{sec:proof} proves Theorem~\ref{thm:main}. Section~\ref{sec:examples} gives the examples and the extension to several deviations, and Section~\ref{sec:eval} the evaluation of finite controllers and its consequences. Section~\ref{sec:code} describes the programs and Section~\ref{sec:limits} lists what is not claimed.
+
+\section{Related work}\label{sec:lit}
+
+\paragraph{Profiles with finite memory.} \hyperlink{cite.bht2026}{Brice et~al.} (\hyperlink{cite.bht2026}{2026}) study concurrent terminal-reward games in which histories include the action profiles and a terminal state is reached almost surely under every profile. Their Lemma~6 turns a Nash equilibrium into a $\delta$-Nash equilibrium with finite memory horizon (copy for a fixed number of dates, then play memoryless), with payoffs within $\delta/2$; the argument uses the uniform geometric bound on the probability of not having stopped. The vector of each player's payoff and supremum deviation payoff is their characteristic vector. Theorem~\ref{thm:main} concerns the case without such a bound. For quitting games, the notes of \hyperlink{cite.gershuni2026}{Gershuni} (\hyperlink{cite.gershuni2026}{2026}) approximate every profile of independent stopping laws by a profile on a finite rational clock, keeping payoffs and unrestricted best-response values within bounds of order $1/K$ in both directions, and use a finite net of such profiles for a terminating search for certificates of a positive gap; for this class of one-state games this gives the conclusions of Theorem~\ref{thm:main} on payoffs and best-response values with explicit rates, which we do not give, and a computable approximation of the least regret. The proofs in the notes of E.~Gershuni have not been verified by us, and ours do not depend on them. Section~8 of \hyperlink{cite.atashbar2026a}{Atashbar} (\hyperlink{cite.atashbar2026a}{2026a}) compresses any profile of a quitting game to a finite calendar followed by a date at which nobody quits, with the regret against all deviations rising by at most a term of order $1/H$. Under discounting, finite-automaton approximation of strategies goes back to \hyperlink{cite.ks1988}{Kalai and Stanford} (\hyperlink{cite.ks1988}{1988}). \hyperlink{cite.main2024}{Main} (\hyperlink{cite.main2024}{2024}) gives finite-memory constructions of Nash equilibria in turn-based reachability games that preserve which players win; we approximate outcome laws and numerical deviation values of an arbitrary profile. \hyperlink{cite.hin2021}{Hansen et~al.} (\hyperlink{cite.hin2021}{2021}) study finite-memory $\varepsilon$-optimal play in two-person zero-sum absorbing games under the limiting-average criterion, with an observable clock as a separate resource; with payoffs while play continues the picture changes, since in the Big Match no strategy with bounded public memory is approximately optimal (\hyperlink{cite.hin2025}{Hansen et~al.}, \hyperlink{cite.hin2025}{2025}). In our model nothing is paid while play continues, and the clock of the first $H$ dates is part of the finite public memory.
+
+\paragraph{Punishment and attribution.} The independent minmax value $m_i$ used below is the terminal-payoff form of the minmax value of multiplayer stochastic games, whose existence is due to \hyperlink{cite.neyman2003}{Neyman} (\hyperlink{cite.neyman2003}{2003}). For two players, Lemma~\ref{lem:security} also follows from Everett's theorem on recursive games (\hyperlink{cite.everett1957}{Everett}, \hyperlink{cite.everett1957}{1957}), which gives stationary $\varepsilon$-optimal strategies in two-person zero-sum recursive games. With more than two players the opponents of $i$ must randomize independently; Lemma~\ref{lem:security} keeps this independence, and Example~\ref{ex:shared} shows that a shared random bit would hold the target to a lower value. A stronger statement than Lemma~\ref{lem:security}, with a controller of one mode and an exact characterization of the states at which $m_i(s)$ is attained, for compact control sets of the target, is in \hyperlink{cite.atashbar2026b}{Atashbar} (\hyperlink{cite.atashbar2026b}{2026b}). Lemma~\ref{lem:classifier} is Theorem~2.6 of \hyperlink{cite.aghss2024}{Alon et~al.} (\hyperlink{cite.aghss2024}{2024}) in the form we need; their proof rests on the same product identity for likelihoods and on the minimax theorem, and their constant is $2\sqrt{(N-1)\varepsilon}$ when the target set has probability above $1-\varepsilon$. We include the short proof because state transitions are interleaved with the actions and because we need the version for a set of histories of a fixed length. Keeping play inside the supports of a profile and punishing a player who is publicly seen to leave them is a standard device in the construction of equilibria in stochastic games; see, e.g., \hyperlink{cite.vieille2000b}{Vieille} (\hyperlink{cite.vieille2000b}{2000b}) and \hyperlink{cite.sv2002}{Solan and Vieille} (\hyperlink{cite.sv2002}{2002}). The suspect-game method of \hyperlink{cite.bbmu2015}{Bouyer et~al.} (\hyperlink{cite.bbmu2015}{2015}) treats pure Nash equilibria in deterministic concurrent games in which strategies observe only the visited states; the suspect game records the players who could have caused an unexpected transition. Lemma~\ref{lem:classifier} instead treats publicly observed actions, mixed strategies, and deviations that remain inside the prescribed supports for the whole prefix.
+
+\paragraph{Several objectives and computation.} \hyperlink{cite.chen2013}{Chen et~al.} (\hyperlink{cite.chen2013}{2013}) study expected total-reward objectives of one player against one adversary in turn-based stochastic games; their Pareto approximation is for stopping games, in which every pair of strategies reaches a terminal state almost surely, and \hyperlink{cite.bf2016}{Brenguier and Forejt} (\hyperlink{cite.bf2016}{2016}) give a decidability result for two objectives under a stopping hypothesis. \hyperlink{cite.bit2024}{Bose et~al.} (\hyperlink{cite.bit2024}{2024}, Corollary~8.1) find, for each bound on the public memory, an $\varepsilon$-Nash equilibrium among public finite-memory profiles of a concurrent mean-payoff game when one exists, and observe that such a profile is also an $\varepsilon$-Nash equilibrium against unrestricted deviations. The exact constrained existence problems are undecidable in related models of stochastic and concurrent multiplayer games (\hyperlink{cite.uw2011}{Ummels and Wojtczak}, \hyperlink{cite.uw2011}{2011}; \hyperlink{cite.bms2014}{Bouyer et~al.}, \hyperlink{cite.bms2014}{2014}). Section~\ref{sec:eval} explains how these results relate to Corollary~\ref{cor:semidec}.
+
+\paragraph{Existence and observation.} The input of Theorem~\ref{thm:main} is a profile, not an existence result. The $\varepsilon$-equilibrium existence theorems of \hyperlink{cite.vieille2000a}{Vieille} (\hyperlink{cite.vieille2000a}{2000a}, \hyperlink{cite.vieille2000b}{2000b}) for two-player stochastic games and of \hyperlink{cite.fs2023}{Flesch and Solan} (\hyperlink{cite.fs2023}{2023}) for two-player games with shift-invariant payoffs concern existence in their settings. Imperfect monitoring is studied, among others, by \hyperlink{cite.rsv2003}{Rosenberg et~al.} (\hyperlink{cite.rsv2003}{2003}), who allow stochastic signals in place of observed opposing actions, and by \hyperlink{cite.gimbert2016}{Gimbert et~al.} (\hyperlink{cite.gimbert2016}{2016}), who study values of zero-sum repeated games under several signal structures; our proof uses publicly observed executed action tuples, and Example~\ref{ex:coarse} shows that the attribution step fails without them. Correlation devices (\hyperlink{cite.sv2002}{Solan and Vieille}, \hyperlink{cite.sv2002}{2002}) and public randomization are not used. Work on absorption paths and on the undiscounted APS approach in quitting games (\hyperlink{cite.akrs2024}{Ashkenazi-Golan et~al.}, \hyperlink{cite.akrs2024}{2024}, \hyperlink{cite.akrs2026}{2026}) represents or characterizes sets of payoffs of small-regret profiles in that class; it does not concern the approximation of a given profile together with its vector of best-response values.
+
+\section{Model and main result}\label{sec:model}
+
+\subsection{The game}\label{sec:game}
+
+There is a finite set $I=\{1,\dots,N\}$ of players, $N\ge1$, a finite set $S$ of \emph{live states} and an initial state $s_0\in S$. At each state $s$ each player $j$ has a finite nonempty set $A_j(s)$ of actions; put $A(s)=\prod_{j\in I}A_j(s)$. For every $s\in S$ and $a\in A(s)$ there are probabilities $P(s'\mid s,a)\ge0$, $s'\in S$, with $P(\bot\mid s,a)=1-\sum_{s'\in S}P(s'\mid s,a)\ge0$, where $\bot$ stands for settlement. There is a finite set $\cR$ of \emph{marks}, a bound $M\ge0$, and for every $(s,a)$ a probability law $Q(\cdot\mid s,a)$ on $[-M,M]^N\times\cR$. Finally there are a vector $n\in[-M,M]^N$ and a mark $r_\infty\in\cR$.
+
+Play proceeds at dates $t=0,1,2,\dots$. If play is live at date $t$ in the state $s_t$, the players choose actions simultaneously, giving a tuple $a_t\in A(s_t)$. With probability $P(s'\mid s_t,a_t)$ play moves to $s_{t+1}=s'$; with probability $P(\bot\mid s_t,a_t)$ it \emph{settles}: an outcome $(g,r)\in[-M,M]^N\times\cR$ is drawn from $Q(\cdot\mid s_t,a_t)$, player $i$ receives $g_i$, and play ends. We write $\theta=t+1$ for the settlement date in this case; if play never settles we write $\theta=\infty$, call the event $\Never$, and the outcome is $(n,r_\infty)$: player $i$ receives $n_i$. Nothing is paid while play is live. After each date all players observe the executed tuple $a_t$ and the next state $s_{t+1}$, or the settlement and its outcome. A player does not observe the current actions of the others before choosing its own, and there is no other information. Such a game is a \emph{recursive game with publicly observed actions}. For $s\in S$ we also consider the same game started at $s$.
+
+A \emph{live history} of length $t$ is a sequence $h=(s_0,a_0,s_1,\dots,a_{t-1},s_t)$ with $s_k\in S$ and $a_k\in A(s_k)$; we write $|h|=t$, $s(h)=s_t$, $h_k$ for its prefix of length $k$, and $h\,a\,s'$ for its extension by a tuple $a\in A(s_t)$ and a state $s'$. Let $\cH_t$ be the set of live histories of length $t$ and $\cH=\bigcup_t\cH_t$. Each $\cH_t$ is finite. Histories of probability zero are included.
+
+\subsection{Strategies}\label{sec:strategies}
+
+\begin{definition}[Strategies]\label{def:strategy}
+A \emph{strategy} of player $j$ is a probability space $(\Omega_j,P_j)$, the private tape, and a map $\sigma_j:\Omega_j\times\cH\to\bigcup_s\Delta(A_j(s))$ with $\sigma_j(\omega_j,h)\in\Delta(A_j(s(h)))$, measurable in $\omega_j$ for every $h$. At a live history $h$ player $j$ draws its action from $\sigma_j(\omega_j,h)$ with a fresh coin, independent of everything else. The strategy is \emph{behavioral} if $\sigma_j(\omega_j,h)$ does not depend on $\omega_j$; we then write $\sigma_j(h)$ and call $\sigma_j(h)$ its \emph{row} at $h$. It is \emph{pure} if it is behavioral and every row is a point mass. A \emph{profile} is a strategy for every player, with independent tapes. A \emph{unilateral deviation} of player $i$ from a profile $\sigma$ is a profile $(\tau_i,\sigma_{-i})$ in which $\tau_i$ is any strategy of $i$, with its tape independent of the tapes of the others.
+\end{definition}
+
+We write $\Prob_\sigma$ and $\E_\sigma$ for probability and expectation under a profile $\sigma$, and add a superscript $s$ for the game started at $s$. The following lemma is a form of Kuhn's theorem for this model. For a live history $h$ of length $t$ put $\pi(h)=\prod_{k<t}P(s_{k+1}\mid s_k,a_k)$.
+
+\begin{lemma}[Behavioral representation]\label{lem:kuhn}
+For a strategy $\sigma_j$ of player $j$ and $h\in\cH_t$ put $\phi_j(\omega_j,h)=\prod_{k<t}\sigma_j(\omega_j,h_k)(a_{j,k})$, $\Phi_j(h)=\int\phi_j(\cdot,h)\,dP_j$, and
+\[
+ b_j(h)(a_j)=\Phi_j(h)^{-1}\int\phi_j(\omega_j,h)\,\sigma_j(\omega_j,h)(a_j)\,dP_j(\omega_j)\qquad\text{if }\Phi_j(h)>0,
+\]
+with $b_j(h)\in\Delta(A_j(s(h)))$ arbitrary if $\Phi_j(h)=0$. Let $\sigma$ be a profile, $J\subseteq I$, and for $j\in J$ let $\tau_j$ be further strategies, with rows $c_j$ defined in the same way, all tapes independent. Then the joint law of the public play, the settlement date and the outcome under $(\tau_J,\sigma_{-J})$ equals its law under the behavioral profile $(c_J,b_{-J})$. In particular, at every live history of positive probability the conditional law of the next tuple is $\bigotimes_{j\in J}c_j(h)\otimes\bigotimes_{j\notin J}b_j(h)$, and the rows $b_j$ depend on $\sigma_j$ only, not on $J$ or $\tau_J$.
+\end{lemma}
+
+\begin{proof}
+Given the tapes, the actions at each date are drawn independently from the players' rows and the transition from the kernel. By the independence of the tapes and Fubini's theorem, the probability that the first $t$ transitions follow $h\in\cH_t$ is $\pi(h)\prod_{j\in J}\Phi^{\tau}_j(h)\prod_{j\notin J}\Phi_j(h)$, where $\Phi^\tau_j$ is defined from $\tau_j$. For every $j$, every $a\in A(s(h))$ and $s'\in S$, $\Phi_j(h\,a\,s')=\int\phi_j(\cdot,h)\,\sigma_j(\cdot,h)(a_j)\,dP_j=\Phi_j(h)\,b_j(h)(a_j)$: for $\Phi_j(h)>0$ this is the definition of $b_j$, and for $\Phi_j(h)=0$ both sides vanish because $0\le\phi_j(\cdot,h)\sigma_j(\cdot,h)(a_j)\le\phi_j(\cdot,h)$. By induction $\Phi_j(h)=\prod_{k<t}b_j(h_k)(a_{j,k})$, which is the factor of player $j$ in the probability of $h$ under $(c_J,b_{-J})$; the same holds for $\Phi^\tau_j$ and $c_j$. In the same way, the probability that play follows $h$, the tuple $a$ is executed and play settles with an outcome in a Borel set $E$ is $\pi(h)\prod_{j}\bigl[\Phi_j(h)\,b_j(h)(a_j)\bigr]P(\bot\mid s(h),a)\,Q(E\mid s(h),a)$, with $\Phi^\tau_j$ and $c_j$ in place of $\Phi_j$ and $b_j$ for $j\in J$, because the kernel depends only on $(s(h),a)$; this is its probability under $(c_J,b_{-J})$. The probability of $\Never$ is the limit of the total probability of $\cH_t$ as $t\to\infty$, so it agrees as well. If $\Phi_j(h)=0$ for some $j\notin J$, then $h$ has probability zero under every profile in which $j$ uses $\sigma_j$, so the choice of $b_j(h)$ is immaterial.
+\end{proof}
+
+\begin{remark}[Consequences]\label{rem:kuhn}
+(a) Every profile $\sigma$ has a behavioral profile $b$ such that $\sigma$ and $b$ induce the same law of play, settlement date and outcome, and so do $(\tau_i,\sigma_{-i})$ and $(\tau_i,b_{-i})$ for every player $i$ and every strategy $\tau_i$; moreover every strategy $\tau_i$ may be replaced by its behavioral representation. Below we therefore take the reference profile and the selected deviations behavioral whenever convenient. (b) If $\sigma$ is behavioral and $h$ is a live history, the \emph{continuation} $\sigma^h$, defined by $\sigma^h_j(h')=\sigma_j(h\cdot h')$ for live histories $h'$ of the game started at $s(h)$, where $h\cdot h'$ is the concatenation, is a behavioral profile of the game started at $s(h)$. (c) Let $H\ge1$. A \emph{pure prefix strategy} of player $i$ of length $H$ is a map that assigns to every live history of length less than $H$ an action of $i$ at its state; there are finitely many. For a behavioral strategy $\tau_i$, let the tape be the product, over the live histories $h$ of length less than $H$, of the laws $\tau_i(h)$, and let the tape choose the pure prefix strategy $\omega\mapsto(\omega(h))_h$. Its rows in Lemma~\ref{lem:kuhn} are $\tau_i(h)$ wherever $\Phi_i(h)>0$, because the coordinates of the tape are independent. Hence every strategy of $i$ induces, through date $H$, the same law of play as a mixture of pure prefix strategies.
+\end{remark}
+
+\subsection{Payoffs, best responses and minmax values}\label{sec:payoffs}
+
+The payoff of player $i$ under a profile $\sigma$ is
+\[
+ u_i(\sigma)=\E_\sigma\bigl[g_i\one_{\{\theta<\infty\}}+n_i\one_{\{\theta=\infty\}}\bigr],
+\]
+and $V(\sigma)=(u_i(\sigma))_{i\in I}$. The \emph{outcome law} $\cO(\sigma)$ is the law of the outcome, that is of $(g,r)$ on $\{\theta<\infty\}$ and of $(n,r_\infty)$ on $\Never$; the \emph{mark law} $\cR(\sigma)$ is its marginal on $\cR$. The \emph{best-response value} of player $i$ against $\sigma$ is
+\[
+ \BR_i(\sigma)=\sup_{\tau_i}u_i(\tau_i,\sigma_{-i}),
+\]
+the supremum over all strategies $\tau_i$ of $i$, of any memory and duration; the \emph{regret} of $i$ is $\Reg_i(\sigma)=\BR_i(\sigma)-u_i(\sigma)\ge0$, and $\sigma$ is an \emph{$e$-equilibrium} if $\max_i\Reg_i(\sigma)\le e$. The \emph{independent minmax value} of $i$ at a state $s$ is
+\[
+ m_i(s)=\inf_{\sigma_{-i}}\ \sup_{\tau_i}\ \E^s_{\tau_i,\sigma_{-i}}\bigl[g_i\one_{\{\theta<\infty\}}+n_i\one_{\{\theta=\infty\}}\bigr],
+\]
+the infimum over all profiles $\sigma_{-i}$ of the players other than $i$ in the game started at $s$, with independent tapes, and the supremum over all strategies of $i$. By Remark~\ref{rem:kuhn}(a) the supremum may be taken over behavioral strategies and the infimum over behavioral profiles. For two laws $\mu,\nu$ on the same space, $\TV(\mu,\nu)=\sup_E|\mu(E)-\nu(E)|$.
+
+\subsection{Finite public controllers}\label{sec:controllers}
+
+\begin{definition}[Finite public controller]\label{def:controller}
+A \emph{finite public controller} consists of a finite set $K$ of \emph{modes}, an initial mode $k_0\in K$, rows $x_j(k,s)\in\Delta(A_j(s))$ for every player $j$, mode $k$ and state $s$, and an update map $\varphi$ that assigns a mode $\varphi(k,s,a,s')\in K$ to every mode $k$, state $s$, tuple $a\in A(s)$ and state $s'$. The mode after a live history is defined by $k(s_0)=k_0$ and $k(h\,a\,s')=\varphi(k(h),s(h),a,s')$, and the controller is the behavioral profile with rows $x_j(k(h),s(h))$. Its \emph{size} is $|K|$. A finite public controller \emph{for the players other than $i$} has rows only for $j\ne i$; its update map still reads the whole tuple.
+\end{definition}
+
+The mode is a function of the public history, so every player knows it. Each player randomizes only with its own coin; no public randomization device is used. The mode may record the date up to a fixed bound, but there is no unbounded clock. A finite public controller may be started at any state $s$ and mode $k$; it is then a behavioral profile of the game started at $s$.
+
+\subsection{The main result}\label{sec:result}
+
+\begin{mainthm}\label{thm:main}
+Let $\sigma$ be a profile and $\eta>0$. There is a finite public controller $\widehat\sigma$ such that
+\[
+ \TV\bigl(\cO(\widehat\sigma),\cO(\sigma)\bigr)\le\eta,\qquad
+ \|V(\widehat\sigma)-V(\sigma)\|_\infty\le\eta,\qquad
+ \max_{i\in I}\bigl|\BR_i(\widehat\sigma)-\BR_i(\sigma)\bigr|\le\eta .
+\]
+In particular $\TV(\cR(\widehat\sigma),\cR(\sigma))\le\eta$; by Remark~\ref{rem:dates}, the bound also holds for the joint law of the outcome and the settlement date, so that $|\Prob_{\widehat\sigma}(\Never)-\Prob_\sigma(\Never)|\le\eta$.
+\end{mainthm}
+
+No bound on the settlement date is assumed, neither for $\sigma$ nor for any deviation, and both $\sigma$ and the best responses against it may leave play live forever with positive probability. The best-response values on both sides are suprema over all strategies, not only over finite controllers. The controller $\widehat\sigma$ is not required to settle by any fixed date, and under it play may never settle.
+
+\begin{corollary}[Regret]\label{cor:regret}
+If $\sigma$ is an $e$-equilibrium and $\eta>0$, the controller of Theorem~\ref{thm:main} is an $(e+2\eta)$-equilibrium.
+\end{corollary}
+
+\begin{proof}
+$\Reg_i(\widehat\sigma)=\BR_i(\widehat\sigma)-u_i(\widehat\sigma)\le(\BR_i(\sigma)+\eta)-(u_i(\sigma)-\eta)=\Reg_i(\sigma)+2\eta$.
+\end{proof}
+
+Theorem~\ref{thm:main} is proved in Section~\ref{sec:proof}, after the three tools of Sections~\ref{sec:security}, \ref{sec:classifier} and~\ref{sec:never}.
+
+\section{Punishment by independent opponents}\label{sec:security}
+
+\begin{lemma}[Finite independent punishment]\label{lem:security}
+For every player $i$ and every $\varepsilon>0$ there is a finite public controller for the players other than $i$, with an initial mode $k_\star$, such that for every state $s$, when it is started at $s$ in the mode $k_\star$, every strategy of $i$ in the game started at $s$ gives $i$ a payoff of at most $m_i(s)+\varepsilon$. At every mode and state the rows of the players other than $i$ are independent mixed actions.
+\end{lemma}
+
+For two players the lemma also follows from Everett's theorem on recursive games (\hyperlink{cite.everett1957}{Everett}, \hyperlink{cite.everett1957}{1957}), which gives the minimizer a stationary $\varepsilon$-optimal strategy, that is, a controller with one mode. A stronger statement is in the companion paper \hyperlink{cite.atashbar2026b}{Atashbar} (\hyperlink{cite.atashbar2026b}{2026b}): for any number of opponents and every tolerance, one stationary product policy, that is a controller with one mode, holds $i$ to within that tolerance of $m_i(s)$ from every state; that paper also characterizes the states at which $m_i(s)$ is attained, for compact control sets of the target. We give a direct proof of the form we need, which does not depend on that paper.
+
+\begin{proof}
+Fix $i$ and put $B=2M$. We measure the payoffs of $i$ from its payoff for never settling: a settlement with payoff vector $g$ pays $g_i-n_i\in[-B,B]$, $\Never$ pays $0$, and $v(s)=m_i(s)-n_i$. By Remark~\ref{rem:kuhn}(a), $v(s)$ is the infimum, over behavioral profiles of the other players in the game started at $s$, of the supremum of the shifted payoff of $i$ over its behavioral strategies. If $B=0$ every shifted payoff is $0$ and any controller will do. Otherwise it suffices to treat $0<\varepsilon\le B$: a controller for $\varepsilon=B$ also serves every larger $\varepsilon$.
+
+\emph{Step 1: a one-step equation.} For $f:S\to\R$ and $s\in S$ let
+\[
+ (Tf)(s)=\min_{p}\ \max_{a_i\in A_i(s)}\ \E\bigl[(g_i-n_i)\one_{\{\text{settles}\}}+f(s')\one_{\{\text{live}\}}\,\big|\,s,a_i,p\bigr],
+\]
+where $p$ ranges over the products $\prod_{j\ne i}\Delta(A_j(s))$ of the individual simplexes, and under $(a_i,p)$ the other players draw their actions independently from $p$ and the transition follows the kernel; $s'$ is the next state. The function of $p$ is the maximum of finitely many multilinear functions, hence continuous on a compact set, so the minimum is attained. We claim $Tv=v$.
+
+($v\ge Tv$.) Let $\rho$ be a behavioral profile of the other players from $s$, with first row $p=\rho(s)$. After the first tuple $a$ and a live state $s'$ the continuation of $\rho$ is a behavioral profile from $s'$ (Remark~\ref{rem:kuhn}(b)), against which $i$ has a strategy with shifted payoff at least $v(s')-\gamma$, for any $\gamma>0$. Let $i$ play a maximizing action $a_i$ in the definition of $(Tv)(s)$ at $p$, and then such a strategy at each of the finitely many pairs $(a_{-i},s')$. Its shifted payoff is at least $\E[(g_i-n_i)\one_{\text{settles}}+v(s')\one_{\text{live}}\mid s,a_i,p]-\gamma\ge(Tv)(s)-\gamma$. As $\rho$ and $\gamma$ are arbitrary, $v(s)\ge(Tv)(s)$.
+
+($v\le Tv$.) Let the other players play a minimizing $p$ of $(Tv)(s)$ at the first date and, from each live state $s'$ reached, a behavioral profile from $s'$ that holds $i$ to at most $v(s')+\gamma$. Whatever $i$ does, its continuation after $(a,s')$ is a strategy from $s'$, so its shifted payoff is at most the average over its first action of $\E[(g_i-n_i)\one_{\text{settles}}+(v(s')+\gamma)\one_{\text{live}}\mid s,a_i,p]$, which is at most $(Tv)(s)+\gamma$. Hence $v(s)\le(Tv)(s)$. Neither direction uses that the infimum defining $v$ is attained.
+
+\emph{Step 2: the controller.} Put $w=v+\varepsilon$, $\kappa=\varepsilon/(8B)$ and $\delta=\varepsilon\kappa$; then $\delta\le\varepsilon/8$. Call $s$ \emph{low} if $v(s)<-\varepsilon/2$. At every state $s$ fix a minimizing row $p^*(s)$ of $(Tv)(s)$. For a non-low state $s$ and every action $a_i$,
+\begin{equation}\label{eq:nonlow}
+ \E\bigl[(g_i-n_i)\one_{\text{settles}}+w(s')\one_{\text{live}}\,\big|\,s,a_i,p^*(s)\bigr]
+ \le(Tv)(s)+\varepsilon=w(s).
+\end{equation}
+For a low state $s$ fix a behavioral profile $\rho_s$ of the other players from $s$ that holds $i$ to a shifted payoff of at most $v(s)+\delta<-3\varepsilon/8$. Against $\rho_s$ every strategy of $i$ has shifted payoff at least $-B\,\Prob(\theta<\infty)$, so $\Prob(\theta<\infty)>3\varepsilon/(8B)>\kappa$ for every strategy of $i$.
+
+We claim that there is a finite $H_s$ such that $\Prob(\theta\le H_s)>\kappa$ for every strategy of $i$ against $\rho_s$. By Remark~\ref{rem:kuhn}(a) it suffices to consider behavioral strategies of $i$. They form the product $\Pi$ of the simplexes $\Delta(A_i(s(h)))$ over the countably many live histories $h$ from $s$, which is compact in the product topology. For each $h\ge1$ the probability $\Prob(\theta\le h)$ depends only on the rows at histories of length less than $h$ and is a polynomial in them, so the sets $U_h=\{\pi\in\Pi:\Prob^\pi(\theta\le h)>\kappa\}$ are open; they increase with $h$, and they cover $\Pi$ because $\Prob^\pi(\theta\le h)\to\Prob^\pi(\theta<\infty)>\kappa$. By compactness $U_{H_s}=\Pi$ for some $H_s$.
+
+The \emph{block} at a low state $s$ consists of the rows of $\rho_s$ at the live histories from $s$ of length less than $H_s$. For every strategy of $i$ during the block,
+\begin{equation}\label{eq:block}
+ \E\bigl[(g_i-n_i)\one_{\{\theta\le H_s\}}+v(s_{H_s})\one_{\{\theta>H_s\}}\bigr]\le v(s)+\delta,
+\end{equation}
+where $s_{H_s}$ is the state at the end of the block: append to the strategy of $i$, at each of the finitely many live histories $h$ of length $H_s$, a strategy with shifted payoff at least $v(s(h))-\gamma$ against the continuation $\rho_s^h$ (a behavioral profile from $s(h)$); the resulting strategy has shifted payoff at most $v(s)+\delta$ against $\rho_s$, and it is at least the left side of \eqref{eq:block} minus $\gamma$. Since $w=v+\varepsilon$ and $\Prob(\theta>H_s)<1-\kappa$,
+\begin{equation}\label{eq:blockw}
+ \E\bigl[(g_i-n_i)\one_{\{\theta\le H_s\}}+w(s_{H_s})\one_{\{\theta>H_s\}}\bigr]\le v(s)+\delta+\varepsilon(1-\kappa)=w(s).
+\end{equation}
+
+The controller has a mode $k_\star$ and, for each low state $s$, one mode for each live history from $s$ of length between $1$ and $H_s-1$. In the mode $k_\star$ at a non-low state $s$ the rows are $p^*(s)$ and the mode stays $k_\star$. In the mode $k_\star$ at a low state $s$ the rows are $\rho_s(s)$, and in the mode of a history $h$ of the block of $s$ the rows are $\rho_s(h)$; after a tuple $a$ and a live state $s'$ the mode becomes that of the extended history if its length is less than $H_s$, and $k_\star$ otherwise. Thus a block starts whenever the controller is in the mode $k_\star$ at a low state, and after a block the controller restarts in the mode $k_\star$ at the state reached. There are finitely many modes, the update reads only the mode, the state, the tuple and the next state, and every row is a product of independent rows.
+
+\emph{Step 3: the bound.} Fix a start state $s$ and a behavioral strategy of $i$. The controller divides time into \emph{segments}: one date in the mode $k_\star$ at a non-low state, or a block of $H_s$ dates that starts in the mode $k_\star$ at a low state $s$. Let $\tau_0=0<\tau_1<\tau_2<\cdots$ be the dates at which the segments end, continued by steps of one after settlement. Put
+\[
+ Z_k=(g_i-n_i)\one_{\{\theta\le\tau_k\}}+w(s_{\tau_k})\one_{\{\theta>\tau_k\}} .
+\]
+Each segment between $\tau_k$ and $\tau_{k+1}$ is one date at a non-low state or one block at a low state. Conditional on the history up to $\tau_k$ with play live, the continuation of the strategy of $i$ is a strategy over that segment, so \eqref{eq:nonlow} or \eqref{eq:blockw} gives $\E[Z_{k+1}\mid\text{history up to }\tau_k]\le Z_k$; on $\{\theta\le\tau_k\}$, $Z_{k+1}=Z_k$. Hence $\E Z_k\le Z_0=w(s)$ for every $k$.
+
+Each block that starts while play is live ends with settlement with conditional probability greater than $\kappa$, whatever $i$ does. So the probability of being live after $k$ blocks is at most $(1-\kappa)^k$, and with probability one only finitely many blocks are started on $\Never$. After the last block every $\tau_k$ is at a non-low state, where $w=v+\varepsilon\ge\varepsilon/2>0$. Thus on $\Never$, $\liminf_kZ_k\ge0$, which is the shifted payoff on $\Never$; on $\{\theta<\infty\}$, $Z_k=g_i-n_i$ for all large $k$. The variables $Z_k$ are bounded, so Fatou's lemma gives that the shifted payoff of $i$ is at most $\liminf_k\E Z_k\le w(s)=v(s)+\varepsilon$, that is, the payoff is at most $m_i(s)+\varepsilon$. By Remark~\ref{rem:kuhn}(a) the same holds for every strategy of $i$.
+\end{proof}
+
+\begin{remark}[Why the proof uses blocks at low states]\label{rem:blocks}
+Of the equation $Tv=v$ only the inequality $Tv\le v$ is used in Step~2; $T$ may have other fixed points, and at a state with $v(s)<0$ a stationary minimizing row of $Tv$ may let the target stay live forever and obtain $0$. Here is an example with two players and one state $s$. Player $1$, the target, chooses Stay or Quit; player $2$ chooses $\alpha$ or $\beta$. The tuple (Stay,$\alpha$) renews the state; (Stay,$\beta$) and (Quit,$\alpha$) settle with payoff $-1$ to player $1$; (Quit,$\beta$) settles with payoff $1$; $\Never$ pays $0$. If player $2$ plays $\beta$ with probability $q>0$ at every date, then every settlement through Stay pays $-1$, Quit pays $2q-1$ in expectation, and staying forever settles with probability one; so player $1$ gets at most $2q-1$, and $m_1(s)=-1$ because no payoff is below $-1$. The value $-1$ is not attained: against any profile of player $2$, either $\beta$ has probability zero after every history of the form (Stay,$\alpha$),\dots,(Stay,$\alpha$), and then always Stay pays $0$, or there is a first such history, reached with probability one by always Stay, at which $\beta$ has probability $q>0$, and Quit there pays $2q-1>-1$. With $v(s)=-1$, $(Tv)(s)=\min_q\max\{-1,2q-1\}$, whose only minimizing row is $q=0$; under it player $1$ stays forever and obtains $0$. The blocks of Step~2 avoid this. They are a device of the proof, not a necessity: here every stationary row with $0<q\le\varepsilon/2$ holds player~$1$ to at most $-1+\varepsilon$, and stationary punishments exist in general (see the paragraph after Lemma~\ref{lem:security}); what fails is only the minimizing row of $Tv$ at the exact value $v$.
+\end{remark}
+
+\begin{remark}[Nonnegative values]\label{rem:nonneg}
+If $v(s)\ge0$ at every state, the controller with one mode and rows $p^*(s)$ holds $i$ to at most $m_i(s)$ exactly. Indeed, by \eqref{eq:nonlow} with $\varepsilon=0$, $\E[(g_i-n_i)\one_{\{\theta\le t\}}+v(s_t)\one_{\{\theta>t\}}]\le v(s)$ for every $t$, so $\E[(g_i-n_i)\one_{\{\theta\le t\}}]\le v(s)$, and bounded convergence as $t\to\infty$ gives the shifted payoff at most $v(s)$.
+\end{remark}
+
+\section{Attributing a rare public history}\label{sec:classifier}
+
+Let $\sigma$ be a behavioral profile (Remark~\ref{rem:kuhn}(a)). Fix $H\ge1$ and a set $A\subseteq\cH_H$ of live histories of length $H$. Write $\mu_0(A)=\Prob_\sigma(\theta>H,\ h_H\in A)$, where $h_H$ is the live history at date $H$, and for a strategy $\tau_i$ of player $i$ write $\Prob_{\tau_i}$ for the law under $(\tau_i,\sigma_{-i})$. The following lemma is Theorem~2.6 of \hyperlink{cite.aghss2024}{Alon et~al.} (\hyperlink{cite.aghss2024}{2024}) in the form we need: a set of histories of a fixed length, state transitions between the actions, and the constant $(N-1)\sqrt{\mu_0(A)}$ (theirs is $2\sqrt{(N-1)\varepsilon}$ when the target set has probability above $1-\varepsilon$). Its proof follows theirs: the same product identity for likelihoods, the same minimax argument and the same passage from a mixed to a deterministic map, which costs a factor $2$. Only the bound on the error of a best reply to a mixed adversary is different: we bound it pair by pair, which gives the factor $N-1$; their bound, which also applies here, gives $2\sqrt{(N-1)\mu_0(A)}$, smaller when $N\ge6$.
+
+\begin{lemma}[Deterministic attribution]\label{lem:classifier}
+There is a map $c:A\to I$ such that for every player $i$ and every strategy $\tau_i$ of $i$,
+\[
+ \Prob_{\tau_i}\bigl\{\theta>H,\ h_H\in A,\ c(h_H)\ne i\bigr\}\le(N-1)\sqrt{\mu_0(A)} .
+\]
+\end{lemma}
+
+\begin{proof}
+For $N=1$ take $c\equiv1$. Let $N\ge2$. By Remark~\ref{rem:kuhn}(a) we may take every strategy behavioral. For $i\ne j$ and strategies $\tau_i,\tau_j$, let $\mu_i,\mu_j,\mu_{ij}$ be the laws of the live history at date $H$ under $(\tau_i,\sigma_{-i})$, $(\tau_j,\sigma_{-j})$ and $(\tau_i,\tau_j,\sigma_{-ij})$, and $\mu_0$ the law under $\sigma$. By Lemma~\ref{lem:kuhn}, the probability of $h\in\cH_H$ under each of these profiles is $\pi(h)$ times one factor for each player, which depends only on the strategy of that player. In $\mu_i(h)\mu_j(h)$ and in $\mu_0(h)\mu_{ij}(h)$ there are two factors $\pi(h)$, the factors of $\tau_i$ and $\tau_j$ once, those of $\sigma_i$ and $\sigma_j$ once, and those of $\sigma_k$, $k\ne i,j$, twice. Hence
+\[
+ \mu_i(h)\,\mu_j(h)=\mu_0(h)\,\mu_{ij}(h)\qquad(h\in\cH_H),
+\]
+and by the Cauchy--Schwarz inequality
+\begin{equation}\label{eq:affinity}
+ \sum_{h\in A}\sqrt{\mu_i(h)\mu_j(h)}\le\sqrt{\mu_0(A)\,\mu_{ij}(A)}\le\sqrt{\mu_0(A)} .
+\end{equation}
+
+Consider the finite zero-sum game in which an adversary chooses a player $i$ and a pure prefix strategy of $i$ of length $H$ (Remark~\ref{rem:kuhn}(c)), a classifier chooses a map $A\to I$, and the classifier loses $\Prob_{\tau_i}\{\theta>H,\ h_H\in A,\ c(h_H)\ne i\}$. Both players have finitely many pure strategies. A mixed strategy of the adversary is a law $(\alpha_i)_i$ of the index and, for each $i$, a mixture of pure prefix strategies of $i$, which is a strategy of $i$; let $\mu_i$ be the law of the history at date $H$ that it induces. Against it, the map choosing at each $h$ an index maximizing $\alpha_i\mu_i(h)$ loses
+\begin{align*}
+ \sum_{h\in A}\Bigl(\sum_i\alpha_i\mu_i(h)-\max_i\alpha_i\mu_i(h)\Bigr)
+ &\le\sum_{h\in A}\sum_{i<j}\min\{\alpha_i\mu_i(h),\alpha_j\mu_j(h)\}\\
+ &\le\sqrt{\mu_0(A)}\sum_{i<j}\sqrt{\alpha_i\alpha_j}
+ \le\frac{N-1}2\sqrt{\mu_0(A)} .
+\end{align*}
+The first inequality holds because each term $\alpha_i\mu_i(h)$ with $i$ not the chosen index $i^*$ equals $\min\{\alpha_i\mu_i(h),\alpha_{i^*}\mu_{i^*}(h)\}$, and the other pairs only add. The second uses $\min\{x,y\}\le\sqrt{xy}$ and \eqref{eq:affinity}, the third $\sum_{i<j}\sqrt{\alpha_i\alpha_j}=\frac12\bigl((\sum_i\sqrt{\alpha_i})^2-1\bigr)\le\frac{N-1}2$. By the minimax theorem there is a mixed classifier, which at each $h\in A$ names $i$ with some probability $\lambda(h)(i)$ (its loss depends on it only through these probabilities), whose loss is at most $\frac{N-1}2\sqrt{\mu_0(A)}$ against every pure prefix strategy of every player; the loss is linear in the adversary's mixture, so the bound holds against every strategy of every player (Remark~\ref{rem:kuhn}(c)). Let $c(h)$ be an index maximizing $\lambda(h)(\cdot)$. If $c(h)\ne i$ then $\lambda(h)(i)\le\frac12$, so $\one\{c(h)\ne i\}\le2\bigl(1-\lambda(h)(i)\bigr)$, and the loss of $c$ is at most twice that of the mixed classifier.
+\end{proof}
+
+The map $c$ reads only the public history of length $H$. The bound concerns unilateral deviations; the law $\mu_{ij}$ of a deviation of two players appears only in the proof. Example~\ref{ex:cutoff} shows that the constant cannot be lowered for two players, and Example~\ref{ex:coarse} that the lemma fails when the executed actions are not observed.
+
+\section{Continuations that never settle}\label{sec:never}
+
+Throughout this section $\sigma$ is a behavioral profile (Remark~\ref{rem:kuhn}(a)).
+
+\subsection{Continuation values and sources}\label{sec:sources}
+
+For a player $i$ and a live history $h$ let
+\[
+ U_i(h)=\sup_{\tau}\ \E^{s(h)}_{\tau,\sigma^h_{-i}}\bigl[g_i\one_{\{\theta<\infty\}}+n_i\one_{\{\theta=\infty\}}\bigr],
+\]
+the supremum over all strategies $\tau$ of $i$ in the game started at $s(h)$, against the continuation $\sigma^h_{-i}$ of the other players (Remark~\ref{rem:kuhn}(b)). It is defined at every live history, also at histories of probability zero, depends only on $\sigma_{-i}$, satisfies $|U_i|\le M$, and $U_i(s_0)=\BR_i(\sigma)$ at the history of length zero.
+
+\begin{lemma}[Continuation values]\label{lem:U}
+For every player $i$ and live history $h$:
+\begin{enumerate}[label=\textup{(\alph*)},itemsep=1pt,topsep=3pt]
+\item $U_i(h)\ge m_i(s(h))$;
+\item for every action $a_i\in A_i(s(h))$,
+\begin{equation}\label{eq:upperlocal}
+ U_i(h)\ \ge\ \E\bigl[g_i\one_{\{\text{settles}\}}+U_i(h\,a\,s')\one_{\{\text{live}\}}\,\big|\,h,a_i,\sigma_{-i}(h)\bigr],
+\end{equation}
+where the other players draw $a_{-i}$ independently from their rows $\sigma_{-i}(h)$, $a=(a_i,a_{-i})$, and $s'$ is the next state.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) The continuation $\sigma^h_{-i}$ is a behavioral profile of the players other than $i$ in the game started at $s(h)$, and $m_i(s(h))$ is the infimum of the best-response value of $i$ over all such profiles. (b) Let $i$ play $a_i$ and then, at each of the finitely many pairs $(a_{-i},s')$ with $s'$ live, a strategy whose payoff against $\sigma^{h\,a\,s'}_{-i}$ is at least $U_i(h\,a\,s')-\gamma$. Its payoff against $\sigma^h_{-i}$ is at least the right side of \eqref{eq:upperlocal} minus $\gamma$, and $\gamma>0$ is arbitrary.
+\end{proof}
+
+A \emph{source} is either the profile $\sigma$ itself, in which every player is a \emph{target}, or a unilateral deviation $(D,\sigma_{-i})$ with $D$ a behavioral strategy of $i$, in which only $i$ is a target. We write $\rho$ for the source and $\rho(h)=\bigotimes_j\rho_j(h)$ for its rows; in both cases the rows of the players other than a target $i$ are $\sigma_{-i}(h)$. Let $\cF_t$ be the $\sigma$-algebra generated by the play up to date $t$: the states and tuples up to date $t$ and, if $\theta\le t$, the tuple at settlement and the outcome. For a target $i$ put $X^i_t=U_i(h_t)$ if $\theta>t$, where $h_t$ is the live history at date $t$, and $X^i_t=g_i$ if $\theta\le t$.
+
+\begin{lemma}[Supermartingale]\label{lem:supermart}
+Let $i$ be a target of a source $\rho$. Under $\Prob_\rho$:
+\begin{enumerate}[label=\textup{(\alph*)},itemsep=1pt,topsep=3pt]
+\item $(X^i_t)$ is a bounded supermartingale with respect to $(\cF_t)$; the same holds under $(\tau,\sigma_{-i})$ for every behavioral strategy $\tau$ of $i$;
+\item almost surely on $\Never$, $X^i_t$ converges to a limit $L_i\ge n_i$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) On $\{\theta\le t\}$, $X^i_{t+1}=X^i_t$. On $\{\theta>t\}$, conditional on $\cF_t$, the current action of $i$ is drawn from $\rho_i(h_t)$ independently of the current actions of the others, which are drawn from $\sigma_{-i}(h_t)$; averaging \eqref{eq:upperlocal} over $\rho_i(h_t)$ gives $\E_\rho[X^i_{t+1}\mid\cF_t]\le X^i_t$. (This is not claimed for a player $j\ne i$ under a deviation of $i$, since $U_j$ is computed against $\sigma_i$.)
+
+(b) Let $Y^i_t=\E_\rho[g_i\one_{\{\theta<\infty\}}+n_i\one_{\{\theta=\infty\}}\mid\cF_t]$. On $\{\theta>t\}$, $Y^i_t$ is the payoff of $i$ when it continues with its own source continuation $\rho_i^{h_t}$ against $\sigma^{h_t}_{-i}$, which is at most $U_i(h_t)$ (by Lemma~\ref{lem:kuhn}, on $\{\theta>t\}$ the conditional law of the remaining play given $\cF_t$ is its law under the continuation $\rho^{h_t}$ started at $s(h_t)$); on $\{\theta\le t\}$, $Y^i_t=g_i=X^i_t$. Thus $X^i_t\ge Y^i_t$. The bounded martingale $Y^i_t$ converges almost surely to the payoff of $i$, which is measurable with respect to $\bigvee_t\cF_t$ and equals $n_i$ on $\Never$; the bounded supermartingale $X^i_t$ converges almost surely. Hence on $\Never$ the limit $L_i$ of $X^i_t$ is at least $n_i$ almost surely.
+\end{proof}
+
+\subsection{Typical paths}\label{sec:typical}
+
+An infinite play that never settles is a sequence $\omega=(s_0,a_0,s_1,a_1,\dots)$; its live history at date $t$ is $h_t$. Let $C(\omega)$ be the set of states visited infinitely often; it is nonempty.
+
+\begin{definition}[Typical path]\label{def:typical}
+For a source $\rho$, an infinite play $\omega$ that never settles is \emph{typical} if:
+\begin{enumerate}[label=\textup{(T\arabic*)},itemsep=1pt,topsep=3pt]
+\item for every state $s$, tuple $a\in A(s)$ and rational $q>0$ such that there are infinitely many dates $t$ with $s_t=s$ and $\rho(h_t)(a)\ge q$: the probability $P(\bot\mid s,a)$ is $0$, and for every state $s'$ with $P(s'\mid s,a)>0$ there are infinitely many such dates with $a_t=a$ and $s_{t+1}=s'$;
+\item for each target $i$, $U_i(h_t)$ converges as $t\to\infty$; its limit is denoted $L_i(\omega)$;
+\item $L_i(\omega)\ge n_i$ for each target $i$.
+\end{enumerate}
+\end{definition}
+
+\begin{lemma}[Typical paths have full probability]\label{lem:typical}
+For every source $\rho$, the event that play never settles and is not typical has probability zero under $\Prob_\rho$.
+\end{lemma}
+
+\begin{proof}
+Fix $s$, $a$, a rational $q>0$ and an outcome $o$, either a state $s'$ with $P(s'\mid s,a)>0$ or settlement with $P(\bot\mid s,a)>0$. Let $D_t=\{\theta>t,\ s_t=s,\ \rho(h_t)(a)\ge q\}\in\cF_t$ and let $E_t\in\cF_{t+1}$ be the event that $D_t$ holds, $a_t=a$, and the next state is $s'$ (respectively, play settles at date $t+1$). Since the source is a behavioral profile, $\rho(h_t)(a)$ is the conditional probability of $a_t=a$ given $\cF_t$ on $\{\theta>t\}$, so $\Prob_\rho(E_t\mid\cF_t)\ge q\,P(o\mid s,a)\one_{D_t}$. By L\'evy's extension of the Borel--Cantelli lemma, almost surely $E_t$ occurs for infinitely many $t$ on the event that $D_t$ occurs for infinitely many $t$. On $\Never$, $E_t$ cannot occur for $o=\bot$; so almost surely on $\Never$ the conclusions of (T1) hold for this $(s,a,q,o)$. There are countably many quadruples. (T2) and (T3) hold almost surely on $\Never$ by Lemma~\ref{lem:supermart}(b).
+\end{proof}
+
+Only the pathwise properties (T1)--(T3) are used below. In particular a typical path whose first $H$ transitions have source probability zero may serve as a witness in Definition~\ref{def:good}.
+
+\subsection{Safe continuations}\label{sec:safe}
+
+\begin{lemma}[Safe continuation]\label{lem:never}
+Let $\omega$ be a typical path of a source $\rho$, $C=C(\omega)$, and $L_i=L_i(\omega)$ for the targets $i$. For every $\delta>0$ there is a finite public controller with a mode $k_C$, the \emph{module} of $\omega$, such that for every $s\in C$, when it is started at $s$ in the mode $k_C$:
+\begin{enumerate}[label=\textup{(\arabic*)},itemsep=1pt,topsep=3pt]
+\item if all players follow it, play stays in $C$ and never settles, with probability one;
+\item for every target $i$, every strategy of $i$ against the rows of the other players gives $i$ a payoff of at most $L_i+\delta$;
+\item every target $i$ has a strategy against the rows of the other players under which play stays in $C$ and never settles, with probability one, so that $i$ obtains $n_i$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\emph{Limit rows.} For each $s\in C$ let $t_1<t_2<\cdots$ be the dates with $s_t=s$, and choose a subsequence along which the rows $\rho_j(h_{t_k})$ converge for every $j$, to $b_{s,j}$; put $b_s=\bigotimes_jb_{s,j}$ and $\Sigma_j(s)=\supp b_{s,j}$. One subsequence for each $s\in C$ suffices, since each later step uses only the rows at one state and the constants $L_i$. If $a\in\prod_j\Sigma_j(s)$, then $\rho(h_{t_k})(a)=\prod_j\rho_j(h_{t_k})(a_j)\to\prod_jb_{s,j}(a_j)>0$ along the subsequence, so $\rho(h_t)(a)\ge q$ for some rational $q>0$ at infinitely many dates with $s_t=s$. By (T1), $P(\bot\mid s,a)=0$ and every $s'$ with $P(s'\mid s,a)>0$ is visited infinitely often, so $s'\in C$. Thus every tuple in $\prod_j\Sigma_j(s)$ keeps play live and in $C$.
+
+\emph{The inequality (B).} Let $i$ be a target and $a_i\in A_i(s)$. At the dates $t_k$ the rows of the other players are $\sigma_{-i}(h_{t_k})$. By \eqref{eq:upperlocal} and Lemma~\ref{lem:U}(a) applied to $h_{t_k}\,a\,s'$,
+\[
+ U_i(h_{t_k})\ge\E\bigl[g_i\one_{\{\text{settles}\}}+m_i(s')\one_{\{\text{live}\}}\,\big|\,s,a_i,\sigma_{-i}(h_{t_k})\bigr].
+\]
+The right side is a polynomial in the rows $\sigma_{-i}(h_{t_k})$, which converge to $b_{s,-i}$ along the subsequence, and the left side converges to $L_i$ by (T2). Hence
+\[
+ \E\bigl[g_i\one_{\{\text{settles}\}}+m_i(s')\one_{\{\text{live}\}}\,\big|\,s,a_i,b_{s,-i}\bigr]\le L_i\qquad\text{for every }a_i\in A_i(s).\tag{B}
+\]
+
+\emph{The module.} For each target $i$ take the controller of Lemma~\ref{lem:security} for $i$ with tolerance $\delta$; the rows of $i$ in it are arbitrary. The module has a support mode $k_C$, a free mode $k_f$, and disjoint copies of these controllers. In the mode $k_C$ at a state $s\in C$ every player $j$ uses the row $b_{s,j}$; at a state outside $C$, which is not reached in the mode $k_C$ from a state of $C$, the rows are arbitrary and the mode stays $k_C$. After a tuple $a$ at a state $s\in C$ and a live state $s'$: if $a\in\prod_j\Sigma_j(s)$, the mode stays $k_C$; if exactly one player $j$ has $a_j\notin\Sigma_j(s)$ and $j$ is a target, the mode becomes the initial mode of the controller of Lemma~\ref{lem:security} for $j$; otherwise it becomes $k_f$, in which the rows are arbitrary and the mode never changes. This is a finite public controller; its update reads the mode, the state, the tuple and the next state.
+
+\emph{Properties (1) and (3).} If every player draws from its row $b_{s,j}$ in the mode $k_C$, every executed tuple lies in $\prod_j\Sigma_j(s)$, so play stays live in $C$ and the mode stays $k_C$. If a target $i$ chooses at every date an action in $\Sigma_i(s)$, for instance from $b_{s,i}$, the same holds, since the others draw from their rows; play never settles and $i$ obtains $n_i$. A deviation that stays inside the supports may change the transition probabilities inside $C$, but not their support.
+
+\emph{Property (2).} Let $i$ be a target and fix a behavioral strategy of $i$. Let $\zeta$ be the first date at which $i$ executes an action outside $\Sigma_i(s_\zeta)$, with $\zeta=\infty$ if there is none. Before $\zeta$ every executed tuple lies in the product of the supports, so play is live in $C$ and the mode is $k_C$. On $\{\zeta=\infty\}$ play never settles and $i$ obtains $n_i\le L_i$ by (T3). Condition on $\{\zeta=t\}$, on the history up to date $t$, at a state $s\in C$, and on the action $a_i\notin\Sigma_i(s)$ that $i$ executes at date $t$; this conditioning is a step of the proof, not information of any player. The other players draw from $b_{s,-i}$ independently of $a_i$, so their actions lie in their supports and $i$ is the only player off its support. If play settles, $i$ receives $g_i$; if it moves to a live state $s'$, the mode becomes the initial mode of the controller of Lemma~\ref{lem:security} for $i$, and every continuation of $i$ gives it at most $m_i(s')+\delta$. So the conditional expected payoff of $i$ is at most $\E[g_i\one_{\text{settles}}+(m_i(s')+\delta)\one_{\text{live}}\mid s,a_i,b_{s,-i}]\le L_i+\delta$ by (B). Averaging over the events $\{\zeta=t\}$, $t<\infty$, and $\{\zeta=\infty\}$ gives property~(2). By Remark~\ref{rem:kuhn}(a) it holds for every strategy of $i$.
+\end{proof}
+
+\subsection{Good prefixes}\label{sec:good}
+
+\begin{definition}[Good prefix]\label{def:good}
+Fix a source $\rho$, $\delta>0$ and $H\ge1$. A live history $h\in\cH_H$ is \emph{good} if some typical path $\omega$ of $\rho$ whose first $H$ transitions are $h$ satisfies $s(h)\in C(\omega)$ and $|U_i(h)-L_i(\omega)|\le\delta$ for every target $i$. Let $G(H)$ be the set of good histories. For each $h\in G(H)$ we fix one such path $\omega_h$ and the module of $\omega_h$ of Lemma~\ref{lem:never} with tolerance $\delta$, started at $s(h)$ in its mode $k_C$.
+\end{definition}
+
+The definition selects one continuation for each of the finitely many good histories of length $H$; it does not predict whether play will settle.
+
+\begin{lemma}[Most paths are covered]\label{lem:good}
+For every source $\rho$ and $\delta>0$, as $H\to\infty$,
+\[
+ \Prob_\rho\bigl(\theta=\infty,\ h_H\notin G(H)\bigr)\to0\qquad\text{and}\qquad\Prob_\rho(H<\theta<\infty)\to0 .
+\]
+\end{lemma}
+
+\begin{proof}
+Almost surely on $\Never$ the play $\omega$ is typical (Lemma~\ref{lem:typical}). Then the states outside $C(\omega)$ are visited only finitely often, and $U_i(h_t)\to L_i(\omega)$ for every target $i$, so for all large $H$ the history $h_H$ is good, with $\omega$ itself as a witness. By bounded convergence the first probability tends to $0$. The second tends to $0$ because $\Prob_\rho(\theta<\infty)$ is the increasing limit of $\Prob_\rho(\theta\le H)$.
+\end{proof}
+
+These are statements about one source at a time; there is no bound that holds uniformly over deviations.
+
+\section{Proof of Theorem~\ref{thm:main}}\label{sec:proof}
+
+\paragraph{Choices.} By Remark~\ref{rem:kuhn}(a) we may take $\sigma$ behavioral: replacing $\sigma$ by its behavioral representation changes neither $\cO(\sigma)$, nor $V(\sigma)$, nor any $\BR_i(\sigma)$. The choices are made in the following order. Put $\delta=\eta/4$. For each player $i$ fix a behavioral strategy $D_i$ with $u_i(D_i,\sigma_{-i})\ge\BR_i(\sigma)-\delta$; it exists by Remark~\ref{rem:kuhn}(a). Consider the source $\sigma$, with every player a target, and the $N$ sources $(D_i,\sigma_{-i})$, each with target $i$. With the tolerance $\delta$, let $G_0(H)$ be the set of good histories of length $H$ for the source $\sigma$ and $G_i(H)$ that for the source $(D_i,\sigma_{-i})$. Write $\Prob_0=\Prob_\sigma$, $\Prob_i=\Prob_{D_i,\sigma_{-i}}$, and
+\begin{align*}
+ \varepsilon_0(H)&=\Prob_0(H<\theta<\infty)+\Prob_0(\theta=\infty,\ h_H\notin G_0(H)),\\
+ \varepsilon_i(H)&=\Prob_i(H<\theta<\infty)+\Prob_i(\theta=\infty,\ h_H\notin G_i(H)).
+\end{align*}
+By Lemma~\ref{lem:good} all of them tend to $0$, so we can choose $H$ with
+\begin{equation}\label{eq:Hchoice}
+ \varepsilon_0(H)\le\frac{\eta}{2M+1},\qquad 2M(N-1)\sqrt{\varepsilon_0(H)}\le\frac\eta2,\qquad 2M\varepsilon_i(H)\le\frac\eta4\ \text{ for every }i .
+\end{equation}
+
+\paragraph{The controller.} Let $A_H=\cH_H\setminus G_0(H)$ and let $c:A_H\to I$ be the map of Lemma~\ref{lem:classifier} for $\sigma$, $H$ and $A=A_H$. Since $\mu_0(A_H)=\Prob_0(\theta>H,\ h_H\notin G_0(H))$, we have $\mu_0(A_H)\le\varepsilon_0(H)$. At each $h\in\cH_H$ the controller $\widehat\sigma$ installs a continuation:
+\begin{itemize}[leftmargin=1.5em,itemsep=1pt,topsep=3pt]
+\item if $h\in G_0(H)$, the module fixed for $h$ in Definition~\ref{def:good} for the source $\sigma$;
+\item if $h\in A_H$, $c(h)=i$ and $h\in G_i(H)$, the module fixed for $h$ for the source $(D_i,\sigma_{-i})$;
+\item if $h\in A_H$, $c(h)=i$ and $h\notin G_i(H)$, the controller of Lemma~\ref{lem:security} for $i$ with tolerance $\delta$, started at $s(h)$ in its mode $k_\star$, with arbitrary rows for $i$.
+\end{itemize}
+The modes of $\widehat\sigma$ are one mode for each live history of length less than $H$, in which the rows are those of $\sigma$ at that history, and disjoint copies of the modes of the finitely many installed continuations. From the mode of $h$ with $|h|<H$, after a tuple $a$ and a live state $s'$ the mode becomes that of $h\,a\,s'$ if $|h|+1<H$, and the starting mode of the continuation installed at $h\,a\,s'$ if $|h|+1=H$. The initial mode is that of the history of length zero. All sets are finite, so $\widehat\sigma$ is a finite public controller. We say that $h\in\cH_H$ is \emph{covered for $i$} if $h\in G_0(H)$, or if $h\in A_H$, $c(h)=i$ and $h\in G_i(H)$; then $i$ is a target of the module installed at $h$.
+
+\paragraph{Outcome law and payoffs.} The profiles $\sigma$ and $\widehat\sigma$ have the same rows at every live history of length less than $H$. Couple them: draw the play up to date $H$ once, including settlement and its outcome if $\theta\le H$, and continue independently under $\sigma$ and under $\widehat\sigma$. On $\{\theta\le H\}$ the outcomes coincide. If play under $\sigma$ never settles and $h_H\in G_0(H)$, then under $\widehat\sigma$ all players follow the installed module, so play never settles either (Lemma~\ref{lem:never}(1)), and both outcomes are $(n,r_\infty)$. The outcomes can therefore differ only on $\{H<\theta<\infty\}\cup\{\theta=\infty,\ h_H\notin G_0(H)\}$, events for the play under $\sigma$, whose probability is at most $\varepsilon_0(H)$. Hence $\TV(\cO(\widehat\sigma),\cO(\sigma))\le\varepsilon_0(H)\le\eta$, and since payoffs lie in $[-M,M]$, $|u_i(\widehat\sigma)-u_i(\sigma)|\le2M\varepsilon_0(H)\le\eta$.
+
+\paragraph{Upper bound for every deviation.} Fix a player $i$ and a strategy $\tau$ of $i$, behavioral by Remark~\ref{rem:kuhn}(a). Through date $H$ the controller uses the rows of $\sigma$ at every live history, also at histories reached only after a deviation, so the law $P$ of the play up to date $H$ under $(\tau,\widehat\sigma_{-i})$ is that under $(\tau,\sigma_{-i})$. For $h\in\cH_H$ let $W(h)$ be the conditional expected payoff of $i$ after $h$ under $(\tau,\widehat\sigma_{-i})$. There are three cases.
+\begin{itemize}[leftmargin=1.5em,itemsep=1pt,topsep=3pt]
+\item If $h$ is covered for $i$, then $i$ is a target of the installed module, whose path $\omega_h$ satisfies $|U_i(h)-L_i(\omega_h)|\le\delta$; Lemma~\ref{lem:never}(2) gives $W(h)\le L_i(\omega_h)+\delta\le U_i(h)+2\delta$.
+\item If $h\in A_H$, $c(h)=i$ and $h\notin G_i(H)$, Lemma~\ref{lem:security} and Lemma~\ref{lem:U}(a) give $W(h)\le m_i(s(h))+\delta\le U_i(h)+\delta$.
+\item If $h\in A_H$ and $c(h)\ne i$, then $W(h)\le M\le U_i(h)+2M$.
+\end{itemize}
+These cases exhaust $\cH_H$. By Lemma~\ref{lem:classifier}, $P\{\theta>H,\ h_H\in A_H,\ c(h_H)\ne i\}\le(N-1)\sqrt{\mu_0(A_H)}$. Under $(\tau,\sigma_{-i})$ the process $X^i_t$ of Section~\ref{sec:sources} is a supermartingale by Lemma~\ref{lem:supermart}(a). Hence
+\begin{align*}
+ u_i(\tau,\widehat\sigma_{-i})
+ &\le\E_P\bigl[g_i\one_{\{\theta\le H\}}+U_i(h_H)\one_{\{\theta>H\}}\bigr]+2\delta+2M(N-1)\sqrt{\mu_0(A_H)}\\
+ &\le U_i(s_0)+2\delta+2M(N-1)\sqrt{\mu_0(A_H)} .
+\end{align*}
+Since $U_i(s_0)=\BR_i(\sigma)$ and $\tau$ is arbitrary,
+\begin{equation}\label{eq:C}
+ \BR_i(\widehat\sigma)\le\BR_i(\sigma)+2\delta+2M(N-1)\sqrt{\mu_0(A_H)} .\tag{C}
+\end{equation}
+
+\paragraph{Lower bound from a selected deviation.} Let $\widehat D_i$ be the strategy of $i$ that follows $D_i$ through date $H$; at a history $h\in\cH_H$ covered for $i$ it then chooses, at every later date, an action inside the support of its row in the support mode of the installed module (the mode is public, so $i$ knows it); elsewhere it continues arbitrarily. By Lemma~\ref{lem:never}(3), after a covered history play under $(\widehat D_i,\widehat\sigma_{-i})$ never settles, and $i$ obtains $n_i$. Couple $(\widehat D_i,\widehat\sigma_{-i})$ with $(D_i,\sigma_{-i})$: the play up to date $H$ has the same law, draw it once and continue independently. The payoffs of $i$ coincide on $\{\theta\le H\}$, and on the event that play under $(D_i,\sigma_{-i})$ never settles and $h_H$ is covered for $i$, where both are $n_i$. On the rest they differ by at most $2M$, and the rest is contained in
+\[
+ \{H<\theta<\infty\}\cup\{\theta=\infty,\ h_H\in A_H,\ c(h_H)\ne i\}\cup\{\theta=\infty,\ h_H\notin G_i(H)\},
+\]
+events for the play under $(D_i,\sigma_{-i})$: a history that is not covered for $i$ is in $A_H$ and has $c(h)\ne i$ or $h\notin G_i(H)$. After a covered history the play under $(D_i,\sigma_{-i})$ may still settle later with a larger payoff, but only on the first of these events. By Lemma~\ref{lem:classifier} for the strategy $D_i$,
+\begin{equation}\label{eq:D}
+ \BR_i(\widehat\sigma)\ge u_i(\widehat D_i,\widehat\sigma_{-i})\ge\BR_i(\sigma)-\delta-2M\bigl[\varepsilon_i(H)+(N-1)\sqrt{\mu_0(A_H)}\bigr].\tag{D}
+\end{equation}
+The modules installed for the sources $(D_i,\sigma_{-i})$ are needed here: if the controller punished at every attributed history, then on the event that the near-best deviation $D_i$ never settles, player $i$ could be held to about $m_i(s(h_H))$, which may be smaller than $n_i$. Similarly, after a covered history $\widehat D_i$ must stay inside the supports of the support mode: the rows of $D_i$ after date $H$ may leave them, and the module then punishes.
+
+\paragraph{Conclusion.} By $\mu_0(A_H)\le\varepsilon_0(H)$ and \eqref{eq:Hchoice}, the outcome law and the payoffs are within $\eta$; \eqref{eq:C} gives $\BR_i(\widehat\sigma)\le\BR_i(\sigma)+\eta/2+\eta/2$; and \eqref{eq:D} gives $\BR_i(\widehat\sigma)\ge\BR_i(\sigma)-\eta/4-\eta/4-\eta/2$. This proves Theorem~\ref{thm:main}. \qed
+
+\begin{remark}[Settlement dates]\label{rem:dates}
+In the coupling of the outcome law the settlement dates also coincide outside the same events, so the joint law of the outcome and the settlement date $\theta\in\{1,2,\dots\}\cup\{\infty\}$ under $\widehat\sigma$ is within $\varepsilon_0(H)\le\eta$ of that under $\sigma$ in total variation. Nothing is claimed about moments of $\theta$ on $\{\theta<\infty\}$, and $\widehat\sigma$ has no deadline by which play settles.
+\end{remark}
+
+\section{Examples and several selected deviations}\label{sec:examples}
+
+\begin{example}[A cutoff can lose a whole best-response value]\label{ex:cutoff}
+There are two players and one live state; each player has the actions $\sW$, $\sG$ and $\sF$. If some player plays $\sF$, play settles with the mark $f$. Otherwise the tuple $(\sG,\sG)$ settles with the mark $g$, and the tuples $(\sW,\sW)$, $(\sW,\sG)$, $(\sG,\sW)$ renew the state. Every settlement pays $(-1,-1)$, and $\Never$ pays $(0,0)$ with the mark $r_\infty$. In the profile $\sigma$ each player plays $\sW$ and $\sG$ with probability $\frac12$ each, independently, at every date; it is a controller with one mode.
+
+(a) Under $\sigma$ each date renews the state with probability $\frac34$, so $\Prob_\sigma(\theta>H)=(3/4)^H$; play settles with probability one, with the mark $g$, and $V(\sigma)=(-1,-1)$.
+
+(b) $\BR_i(\sigma)=0$ for both players: if $i$ always plays $\sW$, the opponent plays $\sW$ or $\sG$, every tuple renews, and play never settles; no payoff exceeds $0$.
+
+(c) $m_i=-1$: an opponent who plays $\sF$ at once settles play with payoff $-1$, the lowest payoff of the game.
+
+(d) Let $\sigma^{\sF}_H$ copy $\sigma$ at the dates $0,\dots,H-1$ and let both players play $\sF$ from date $H$ on. Its outcome differs from that of $\sigma$ only in the mark, $f$ instead of $g$, on the event $\{\theta>H\}$, so $\TV(\cO(\sigma^{\sF}_H),\cO(\sigma))=(3/4)^H$ and $V(\sigma^{\sF}_H)=V(\sigma)$. But $\BR_i(\sigma^{\sF}_H)=-1$: if play is live at date $H$, the opponent plays $\sF$ and play settles with payoff $-1$, and every earlier settlement also pays $-1$. Thus the best-response value drops by $1$ for every $H$.
+
+(e) Let $\sigma^{\sW}_H$ copy $\sigma$ at the dates $0,\dots,H-1$ and let both players play $\sW$ from date $H$ on. On $\{\theta>H\}$ play never settles, so the outcome law and the payoffs change by $(3/4)^H$ in total variation and in each coordinate. Always $\sW$ never settles against $\sigma^{\sW}_H$, so $\BR_i(\sigma^{\sW}_H)=0=\BR_i(\sigma)$. This controller satisfies the three conclusions of Theorem~\ref{thm:main} with $\eta=(3/4)^H$. The failure in (d) is a failure of the cutoff, not of finite memory: $\sigma$ itself has one mode.
+
+(f) No play that never settles is typical for the source $\sigma$ (Definition~\ref{def:typical}): the tuple $(\sG,\sG)$ has probability $\frac14$ at every date and settles. So $G_0(H)$ is empty in the proof of Theorem~\ref{thm:main}, and every live history of length $H$ is attributed by the map of Lemma~\ref{lem:classifier}.
+
+(g) The constant of Lemma~\ref{lem:classifier} cannot be lowered for two players. Let $A=\{h^*\}$, where $h^*$ is the live history of length $H$ in which $(\sW,\sW)$ is executed at every date. Then $\mu_0(A)=4^{-H}$. Under the deviation ``always $\sW$'' of player $i$, the opponent plays $\sW$ with probability $\frac12$ at each date, so $h^*$ has probability $2^{-H}$. Every map $c:A\to\{1,2\}$ names one player, and against the deviation ``always $\sW$'' of the other player it errs with probability $2^{-H}=(N-1)\sqrt{\mu_0(A)}$.
+\end{example}
+
+\begin{example}[Hidden actions defeat attribution]\label{ex:coarse}
+Change the observations of Example~\ref{ex:cutoff}: when play renews, the players observe only that it has renewed, not the executed tuple. This is outside our model. Then there is a single live history of each length $H$. Under the deviation ``always $\sW$'' of either player against $\sigma$, play never settles, so this history has probability $1$ under both deviations, and also under the profile in which both players always play $\sW$, while its probability under $\sigma$ is $(3/4)^H$. The product identity in the proof of Lemma~\ref{lem:classifier} fails ($1\cdot1\ne(3/4)^H\cdot1$), and so does the lemma: a rule that names player~$1$ with probability $\lambda$ on this history errs with probability $1-\lambda$ against the deviation of player~$1$ and $\lambda$ against that of player~$2$, so its error is at least $\frac12$ against one of them, for every $H$; a deterministic map errs with probability $1$ against one of them, while $(N-1)\sqrt{\mu_0(A)}=(3/4)^{H/2}<1$. The profile $\sigma$ does not use observations at all, so this example does not show that Theorem~\ref{thm:main} fails when actions are hidden; it shows that our proof does not apply.
+\end{example}
+
+\begin{example}[Punishment with positive probability of never settling]\label{ex:shared}
+There are three players; player $1$ is the target. There are two live states $L$ and $R$. At $L$ each player chooses a label $0$ or $1$. If both opponents choose the label of player~$1$, play settles with payoff $(-1,0,0)$; otherwise play moves to $L$ or to $R$ with probability $\frac12$ each. At $R$ each player has a single action and play stays at $R$. $\Never$ pays $(0,0,0)$. Then $m_1(L)=-2/5$, $m_1(R)=0$, and a pair of fair independent coins attains $m_1(L)$ while leaving play live forever with probability $\frac35$; a shared fair bit would hold player~$1$ to $-2/3$.
+
+Indeed, if the opponents use fair independent coins at every date, at $L$ the labels match that of player~$1$ with probability $\frac14$ whatever player~$1$ does, and play returns to $L$ without settling with probability $\frac38$. So the probability $x$ of settlement satisfies $x=\frac14+\frac38x$, that is $x=\frac25$, against every strategy of player~$1$, and $\Prob(\Never)=\frac35$. Conversely, let the opponents use any behavioral profile, and let $p,q$ be their probabilities of the label $1$ at the current date. Player~$1$ chooses the label with the smaller matching probability $z=\min\{pq,(1-p)(1-q)\}$; since $\sqrt{pq}+\sqrt{(1-p)(1-q)}\le1$ by the Cauchy--Schwarz inequality, $z\le\frac14$. With $f(L)=\frac25$ and $f(R)=0$, the process $\one_{\{\theta\le t\}}+f(s_t)\one_{\{\theta>t\}}$ is a supermartingale, because at $L$ its conditional expectation at the next date is $z+(1-z)\frac12\cdot\frac25=\frac15+\frac45z\le\frac25$. Hence $\Prob(\theta\le t)\le\frac25$ for every $t$, so $\Prob(\theta<\infty)\le\frac25$ and player~$1$ obtains at least $-\frac25$. If instead both opponents chose the same label from one fair bit shared between them, the match probability would be $\frac12$ whatever player~$1$ does, the settlement probability $y$ would satisfy $y=\frac12+\frac14y$, that is $y=\frac23$, and player~$1$ would obtain $-\frac23$. Such a shared bit is not available to independent opponents. At $L$ the shifted value of Lemma~\ref{lem:security} is $v(L)=-\frac25<0$, yet the punishment leaves play live forever with probability $\frac35$: the blocks of Lemma~\ref{lem:security} need a positive probability of settlement at low states, not settlement with probability one.
+\end{example}
+
+\begin{proposition}[Several selected deviations]\label{prop:tests}
+Let $\sigma$ be a profile, $\eta>0$, and for each player $i$ let $\cD_i$ be a finite set of strategies of $i$. There is a finite public controller $\widehat\sigma$ that satisfies the three conclusions of Theorem~\ref{thm:main} and, for every $i$ and every $D\in\cD_i$, a strategy $\widehat D$ of $i$ such that
+\[
+ \TV\bigl(\cO(\widehat D,\widehat\sigma_{-i}),\cO(D,\sigma_{-i})\bigr)\le\eta .
+\]
+The strategy $\widehat D$ follows $D$ up to a date $H$ and then, if the continuation installed at date $H$ is a module in which $i$ is a target, stays inside the supports of its support mode.
+\end{proposition}
+
+\begin{proof}
+Take $\sigma$ and the strategies in each $\cD_i$ behavioral (Remark~\ref{rem:kuhn}(a)), and add the strategy $D_i$ of Section~\ref{sec:proof} to $\cD_i$. Repeat the construction of Section~\ref{sec:proof} with the sources $\sigma$ and $(D,\sigma_{-i})$ for all $i$ and $D\in\cD_i$, each with target $i$, and with the following rule at $h\in A_H$ with $c(h)=i$: if $h\in G^{D}_i(H)$ for some $D\in\cD_i$, where $G^D_i(H)$ is the set of good histories for the source $(D,\sigma_{-i})$, install the module fixed for $h$ for one such $D$ (chosen by a fixed order of $\cD_i$); otherwise install the controller of Lemma~\ref{lem:security} for $i$. Choose $H$ so that \eqref{eq:Hchoice} holds and, in addition, $\varepsilon_D(H)+(N-1)\sqrt{\varepsilon_0(H)}\le\eta$ for every $D$, where $\varepsilon_D(H)=\Prob_{D,\sigma_{-i}}(H<\theta<\infty)+\Prob_{D,\sigma_{-i}}(\theta=\infty,\ h_H\notin G^D_i(H))$; this is possible by Lemma~\ref{lem:good}, since there are finitely many sources. The outcome law and the payoffs under $\widehat\sigma$ are as in Section~\ref{sec:proof}. In the upper bound, a history covered for $i$ now carries a module of some source in which $i$ is a target, and the first case of the proof gives the same bound $U_i(h)+2\delta$, since $U_i$ depends only on $\sigma_{-i}$; the other cases are unchanged. The lower bound is unchanged, because $D_i\in\cD_i$ and a history $h\in A_H\cap G^{D_i}_i(H)$ with $c(h)=i$ carries a module in which $i$ is a target.
+
+For $D\in\cD_i$ let $\widehat D$ follow $D$ through date $H$ and then, at a history $h\in\cH_H$ at which a module with target $i$ is installed, stay inside the supports of its support mode; elsewhere it continues arbitrarily. Couple $(\widehat D,\widehat\sigma_{-i})$ with $(D,\sigma_{-i})$ through date $H$ as in Section~\ref{sec:proof}. The outcomes coincide on $\{\theta\le H\}$, and on the event that play under $(D,\sigma_{-i})$ never settles and a module with target $i$ is installed at $h_H$, where both outcomes are $(n,r_\infty)$ by Lemma~\ref{lem:never}(3). Such a module is installed at $h_H$ if $h_H\in G_0(H)$, or if $h_H\in A_H$, $c(h_H)=i$ and $h_H\in G^D_i(H)$. So the outcomes can differ only on $\{H<\theta<\infty\}\cup\{\theta=\infty,\ h_H\notin G^D_i(H)\}\cup\{\theta>H,\ h_H\in A_H,\ c(h_H)\ne i\}$, for the play under $(D,\sigma_{-i})$, whose probability is at most $\varepsilon_D(H)+(N-1)\sqrt{\mu_0(A_H)}\le\eta$ by Lemma~\ref{lem:classifier}.
+\end{proof}
+
+Proposition~\ref{prop:tests} concerns a finite family of deviations fixed in advance; the date $H$ depends on the family. It does not preserve the outcome laws of all deviations at once. A module installed at a history attributed to $i$ caps $i$ and lets $i$ obtain $n_i$, so it serves every selected deviation of $i$ for which that history is good; the controller does not need to know which of them produced the history.
+
+\section{Evaluating finite controllers}\label{sec:eval}
+
+Let $\widehat\sigma$ be a finite public controller with modes $K$, initial mode $k_0$, rows $x_j(k,s)$ and update map $\varphi$. Its \emph{product states} are the pairs $x=(s,k)\in X=S\times K$. Under $\widehat\sigma$ the product state follows a Markov chain on $X\cup\{\bot\}$ with absorbing state $\bot$: from $(s,k)$ the tuple $a$ has probability $\prod_jx_j(k,s)(a_j)$, the next product state is $(s',\varphi(k,s,a,s'))$ with probability $P(s'\mid s,a)$, and play settles with probability $P(\bot\mid s,a)$, with outcome law $Q(\cdot\mid s,a)$. For a player $i$, the \emph{tester problem} of $i$ is the Markov decision process on $X$ in which $i$ chooses $a_i\in A_i(s)$ at $(s,k)$, the others draw $a_{-i}$ from their rows $x_{-i}(k,s)$, and the transitions are as above. Write $P(x'\mid x,a_i)$ and $P(\bot\mid x,a_i)$ for its transition probabilities and
+\[
+ r(x,a_i)=\sum_{a_{-i}}\prod_{j\ne i}x_j(k,s)(a_j)\;P(\bot\mid s,a)\int(g_i-n_i)\,dQ(g,r\mid s,a)
+\]
+for the expected shifted payoff of settling at once. Let $V^*(x)$ be the supremum of the expected shifted payoff $(g_i-n_i)\one_{\{\theta<\infty\}}$ of $i$ over all strategies of $i$ in the game started at $s$ against the rows of the others of $\widehat\sigma$ started in the mode $k$; then $\BR_i(\widehat\sigma)=n_i+V^*(s_0,k_0)$. Let $\rho_{\min}>0$ be the least positive number among all $P(x'\mid x,a_i)$ and $P(\bot\mid x,a_i)$.
+
+The \emph{sure-$\Never$ set} $X^*$ is the largest set $X'\subseteq X$ such that every $x\in X'$ has an action $a_i$ with $P(\bot\mid x,a_i)=0$ and $P(X'\mid x,a_i)=1$. It exists, since the union of all such sets is such a set, and it is computed by starting from $X_0=X$ and removing, as long as there is one, a state without such an action: $X_{m+1}=\{x\in X_m:\exists a_i,\ P(\bot\mid x,a_i)=0,\ P(X_m\mid x,a_i)=1\}$. A state $x\notin X^*$ has the \emph{rank} $\ell(x)=\min\{m:x\notin X_m\}$, with $1\le\ell(x)\le|X|$.
+
+\begin{proposition}[Evaluation of a finite controller]\label{prop:eval}
+\leavevmode
+\begin{enumerate}[label=\textup{(\alph*)},itemsep=2pt,topsep=3pt]
+\item Let $Y\subseteq X$ be the set of product states from which $\bot$ cannot be reached in the chain of $\widehat\sigma$. From $x\in Y$ play never settles. Let $\Theta$ be the transition matrix of the chain restricted to $X\setminus Y$. Then $I-\Theta$ is invertible, and the probabilities of settlement with each mark and the expected payoffs from each $x\notin Y$ are the unique solutions of linear systems with the matrix $I-\Theta$; the probability of $\Never$ is one minus the total probability of settlement. In particular $\cR(\widehat\sigma)$ and $V(\widehat\sigma)$ are given by these systems at $(s_0,k_0)$.
+\item For every player $i$, $V^*$ is the unique optimal solution of the linear program
+\begin{align*}
+ &\text{minimize }\sum_{x\in X}v(x)\quad\text{subject to}\\
+ &\quad v(x)\ge r(x,a_i)+\sum_{x'\in X}P(x'\mid x,a_i)\,v(x')\quad(x=(s,k)\in X,\ a_i\in A_i(s)),\\
+ &\quad v(x)\ge0\quad(x\in X^*),
+\end{align*}
+and every feasible $v$ satisfies $v\ge V^*$.
+\item For every player $i$ there is a map $d$ that assigns to each $x=(s,k)$ an action $d(x)\in A_i(s)$ such that the strategy ``play $d(x)$ at the current product state $x$'' attains $V^*(x)$ from every $x$. Hence $V^*(x)=\max_dV^d(x)$, the maximum over the finitely many such maps, where $V^d$ is computed as in (a) for the chain in which $i$ plays $d$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) From $x\notin Y$ there is a path of positive probability to $\bot$, of length at most $|X|$, and it does not pass through $Y$. So from every state of $X\setminus Y$ the chain leaves $X\setminus Y$ within $|X|$ steps with probability at least $\rho_0^{|X|}$, where $\rho_0$ is the least positive transition probability of the chain. The row sums of $\Theta^{|X|}$ are therefore less than one, the spectral radius of $\Theta$ is less than one, and $I-\Theta$ is invertible. The probability of settlement with the mark $r$ from $x\notin Y$ is the solution $y_r$ of $y_r=b_r+\Theta y_r$, where $b_r(x)$ is the probability of settling at once with the mark $r$, because the chain leaves $X\setminus Y$ almost surely; similarly for the expected payoffs, with $\Never$ paying $n$ from $Y$.
+
+(b) \emph{Every feasible $v$ dominates $V^*$.} Fix $x_0$, a feasible $v$, and a strategy of $i$, which may depend on the whole public history and on a private tape. Let $\cG_t$ be generated by everything that happened up to date $t$, including the tape, and put $Z_t=(g_i-n_i)\one_{\{\theta\le t\}}+v(x_t)\one_{\{\theta>t\}}$. On $\{\theta>t\}$, given $\cG_t$, the action of $i$ is drawn independently of the current actions of the others, which are drawn from their rows at $x_t$, and the transition depends only on $(s_t,a_t)$; so feasibility gives $\E[Z_{t+1}\mid\cG_t]\le Z_t$, and $\E Z_t\le v(x_0)$. From a state of rank $\ell$, every action either settles or moves to a state of smaller rank with probability at least $\rho_{\min}$ (rank-$1$ states: every action settles with positive probability), so by induction on $\ell$, whatever $i$ does, play settles within $\ell$ dates with probability at least $\rho_{\min}^{\ell}\ge\rho_{\min}^{|X|}$. Hence, by the conditional Borel--Cantelli lemma applied at the visits outside $X^*$ separated by at least $|X|$ dates, almost surely play that never settles visits states outside $X^*$ only finitely often, and then $\liminf_tZ_t\ge0$ on $\Never$ because $v\ge0$ on $X^*$; on $\{\theta<\infty\}$, $Z_t=g_i-n_i$ for large $t$. Since $Z_t$ is bounded, Fatou's lemma gives an expected shifted payoff of at most $\liminf_t\E Z_t\le v(x_0)$. So $v\ge V^*$.
+
+\emph{$V^*$ is feasible.} The constraint for $(x,a_i)$ holds by the argument of Lemma~\ref{lem:U}(b): play $a_i$ and then near-optimal continuations at the finitely many successors. On $X^*$, $i$ can keep play in $X^*$ forever by the actions in the definition of $X^*$, so play never settles and $V^*\ge0$ there. A feasible $V^*$ with $v\ge V^*$ for all feasible $v$ is an optimal solution, and any optimal $v$ has $\sum v=\sum V^*$ and $v\ge V^*$, hence $v=V^*$.
+
+(c) For $0<\beta<1$ let $V^\pi_\beta(x)$ be the expectation of $\beta^{\theta-1}(g_i-n_i)\one_{\{\theta<\infty\}}$ under a strategy $\pi$ of $i$ from $x$. The operator $(T_\beta w)(x)=\max_{a_i}[r(x,a_i)+\beta\sum_{x'}P(x'\mid x,a_i)w(x')]$ is a contraction with fixed point $W_\beta$. For every strategy $\pi$, the argument of (b) applied to $\beta^{\theta-1}(g_i-n_i)\one_{\{\theta\le t\}}+\beta^tW_\beta(x_t)\one_{\{\theta>t\}}$ shows $V^\pi_\beta\le W_\beta$, now without any condition on $\Never$ since $\beta^t\to0$; and a map $d_\beta$ choosing a maximizing action of $T_\beta W_\beta$ at each $x$ satisfies $V^{d_\beta}_\beta=W_\beta$, since both are fixed points of the contraction $w\mapsto r(\cdot,d_\beta)+\beta P_{d_\beta}w$. There are finitely many maps, so some $d$ equals $d_\beta$ for a sequence $\beta\uparrow1$. For every strategy $\pi$, $V^\pi_\beta\le V^d_\beta$ along this sequence, and both sides converge to the undiscounted values $V^\pi$ and $V^d$ by bounded convergence. Hence $V^\pi\le V^d$ for every $\pi$, so $V^*=V^d$ at every state.
+\end{proof}
+
+The constraint $v\ge0$ on $X^*$ cannot be dropped. In Example~\ref{ex:cutoff} the profile $\sigma$ has one mode, and the tester problem of either player has one product state $x$, with $X^*=\{x\}$ because the action $\sW$ never settles against $\sigma$. The constraints for the actions $\sW$, $\sG$, $\sF$ read $v\ge v$, $v\ge-\frac12+\frac12v$ and $v\ge-1$. Without $v\ge0$ the value $v=-1$ is feasible and optimal, while $V^*(x)=0$, since $\BR_i(\sigma)=0=n_i$.
+
+\begin{corollary}[Rational controllers and semidecidability]\label{cor:semidec}
+Suppose that the numbers $P(s'\mid s,a)$, the probabilities $P(\bot\mid s,a)\,Q(\{\text{mark }r\}\mid s,a)$, the expected settlement payoffs $P(\bot\mid s,a)\int g\,dQ(\cdot\mid s,a)$, and $n$ are rational.
+\begin{enumerate}[label=\textup{(\alph*)},itemsep=2pt,topsep=3pt]
+\item For every finite public controller $\widehat\sigma$ and $\varepsilon>0$ there is a finite public controller with the same modes, initial mode and update map, with rational rows of the same supports, whose mark law, payoffs and best-response values are each within $\varepsilon$ of those of $\widehat\sigma$. With Theorem~\ref{thm:main}, every profile is approximated in the sense of Theorem~\ref{thm:main}, with $\TV(\cR(\cdot),\cR(\sigma))$ in place of $\TV(\cO(\cdot),\cO(\sigma))$, by finite public controllers with rational rows.
+\item Let $\Psi$ be a finite set of strict inequalities $p(z)>0$, with polynomials $p$ with rational coefficients in the vector $z=(\cR(\sigma),V(\sigma),\BR(\sigma))$. The question whether some profile $\sigma$ satisfies $\Psi$ is semidecidable: there is a procedure that stops if and only if such a profile exists.
+\item In particular, the closures of the sets of vectors $(\cR(\sigma),V(\sigma),\BR(\sigma))$ over all profiles, over all finite public controllers, and over all finite public controllers with rational rows coincide.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+(a) Fix the modes, the initial mode, the update map and the supports of all rows, and let $F$ be the set of rows with these supports; rows with rational entries are dense in $F$. On $F$ the transition probabilities of the chain of $\widehat\sigma$ and of every tester problem are sums of products of rows and data, positive exactly where they are positive at $\widehat\sigma$. So the set $Y$ of Proposition~\ref{prop:eval}(a), and the corresponding set $Y_d$ for each map $d$ of a tester, do not change on $F$, and by Proposition~\ref{prop:eval}(a) the mark law, the payoffs and every $V^d$ are rational functions of the rows on $F$ whose denominators $\det(I-\Theta)$ do not vanish; they are continuous on $F$. By Proposition~\ref{prop:eval}(c), applied at every point of $F$, each best-response value is $n_i+\max_dV^d(s_0,k_0)$, a maximum of finitely many continuous functions. Hence all these quantities are continuous on $F$, and a rational point of $F$ close to the rows of $\widehat\sigma$ gives the first claim. The second follows with Theorem~\ref{thm:main}, since $\TV(\cR(\cdot),\cR(\sigma))\le\TV(\cO(\cdot),\cO(\sigma))$.
+
+(b) Enumerate all finite public controllers with rational rows: the number of modes, the initial mode, the update table and the rows. For each, compute $\cR$, $V$ and $\BR$ exactly: by Proposition~\ref{prop:eval}(a) these are solutions of linear systems with rational data, and each best-response value is $n_i$ plus a coordinate of the unique optimal solution of a linear program with rational data, which is rational, or $n_i$ plus the maximum of finitely many rational values $V^d(s_0,k_0)$ (Proposition~\ref{prop:eval}(b),(c)). The set $X^*$ is computed by the finite iteration above. Test $\Psi$ exactly and stop when it holds. If the procedure stops, the controller found is a profile satisfying $\Psi$. Conversely, if some profile $\sigma$ satisfies $\Psi$, the set of vectors satisfying $\Psi$ is open, so it contains all vectors within some $\eta>0$ of that of $\sigma$, in each coordinate and in total variation of the mark law; Theorem~\ref{thm:main} with $\eta/2$ and part (a) with $\eta/2$ give a finite public controller with rational rows in this set, and the procedure stops when it reaches it.
+
+(c) follows from Theorem~\ref{thm:main} and part (a).
+\end{proof}
+
+The supports in part (a) must be kept. If a live state renews itself with probability $1-p$ and settles with probability $p$, play settles with probability one for every $p>0$ and never for $p=0$; so rounding a small positive probability to zero can change the outcome law by one.
+
+The procedure decides neither the exact problems (equalities, non-strict inequalities, membership of the boundary) nor infeasibility, and it gives no bound on the number of modes or on the duration of play needed. The exact constrained existence problems for Nash equilibria are undecidable in related models of stochastic and concurrent multiplayer games (\hyperlink{cite.uw2011}{Ummels and Wojtczak}, \hyperlink{cite.uw2011}{2011}; \hyperlink{cite.bms2014}{Bouyer et~al.}, \hyperlink{cite.bms2014}{2014}). For the existence of a profile in which every regret is less than $\varepsilon$, a semidecision also follows from Theorem~\ref{thm:main} together with Corollary~8.1(1) of \hyperlink{cite.bit2024}{Bose et~al.} (\hyperlink{cite.bit2024}{2024}) (Lemma~8.1 and Corollary~8.2(1) in version~2 of their arXiv preprint), applied to every bound on the public memory and every rational $\varepsilon'<\varepsilon$, after the recursive game is written as a concurrent mean-payoff game in which every live state pays $n$ at every date and every settlement leads to an absorbing state that pays the expected settlement payoff at every date. In their model the executed actions are observed and each player's public memory is updated by that player; every player can keep its own copy of the mode of a finite public controller, together with the last state.
+
+\begin{corollary}[A size bound that depends only on the game]\label{cor:sizebound}
+For every $\eta>0$ there is a number $K(\eta)$, depending on the game, such that every profile $\sigma$ has a finite public controller $\widehat\sigma$ with at most $K(\eta)$ modes and
+\[
+ \TV\bigl(\cR(\widehat\sigma),\cR(\sigma)\bigr)\le\eta,\qquad\|V(\widehat\sigma)-V(\sigma)\|_\infty\le\eta,\qquad\max_i|\BR_i(\widehat\sigma)-\BR_i(\sigma)|\le\eta .
+\]
+\end{corollary}
+
+\begin{proof}
+The vectors $z(\sigma)=(\cR(\sigma),V(\sigma),\BR(\sigma))$ lie in a bounded subset of a finite-dimensional space, which is totally bounded for the distance $\max\{\TV,\|\cdot\|_\infty,\|\cdot\|_\infty\}$. So there are profiles $\sigma_1,\dots,\sigma_m$ such that every $z(\sigma)$ is within $\eta/2$ of some $z(\sigma_k)$. By Theorem~\ref{thm:main} each $\sigma_k$ has a finite public controller $\widehat\sigma_k$ with $z(\widehat\sigma_k)$ within $\eta/2$ of $z(\sigma_k)$. Let $K(\eta)$ be the largest number of modes of $\widehat\sigma_1,\dots,\widehat\sigma_m$; for $\sigma$ take the $\widehat\sigma_k$ of a nearby $z(\sigma_k)$.
+\end{proof}
+
+The proof gives no value for $K(\eta)$, and the controller chosen for $\sigma$ is not built from $\sigma$. The corollary also holds with $\TV(\cO(\widehat\sigma),\cO(\sigma))$ in place of $\TV(\cR(\widehat\sigma),\cR(\sigma))$: the outcome law is the mixture $\cO(\sigma)=\sum_{(s,a)}\lambda_{s,a}(\sigma)\,Q(\cdot\mid s,a)+\Prob_\sigma(\Never)\,\delta_{(n,r_\infty)}$, where $\lambda_{s,a}(\sigma)$ is the probability that play settles after the tuple $a$ at the state $s$; the total variation between two such mixtures is at most half the $\ell^1$ distance between their vectors of weights, which lie in a simplex of finite dimension, so the same argument applies.
+
+\section{The programs}\label{sec:code}
+
+The results rest on the written proofs. Two programs compute the examples of Section~\ref{sec:examples}, the evaluation of finite controllers of Section~\ref{sec:eval}, and small instances of Lemma~\ref{lem:classifier}, in exact rational arithmetic: every probability, payoff and value is a fraction and every test is an exact comparison. They are written in Python, use only the standard library, read and write no files, and are in the folder \texttt{code} of the repository named in Section~\ref{sec:how}, with their saved outputs. In the programs the action $\sW$ of Example~\ref{ex:cutoff} is called \texttt{N}.
+
+\begin{itemize}[leftmargin=1.5em,itemsep=3pt]
+\item \texttt{check\_controller\_examples.py} ($62{,}305$ exact assertions). For the game of Example~\ref{ex:cutoff} with $H=1,2$ it checks, for every pair of pure prefix strategies of the two players, the identity $\mu_1(h)\mu_2(h)=\mu_0(h)\mu_{12}(h)$ at every live history of length $H$, and that the live mass at date $H$ under $\sigma$ is $(3/4)^H$. For two sets $A$ (all live histories of length $H$; the single history in which $(\sW,\sW)$ is executed at every date) it finds the best map $A\to\{1,2\}$ against every pure prefix strategy and checks that its error is at most $\sqrt{\mu_0(A)}$; on the second set the error is $(1/2)^H$, with equality. It checks that, with the executed actions erased, both deviations ``always $\sW$'' put mass $1$ on one history (Example~\ref{ex:coarse}). It evaluates as absorbing chains the profile $\sigma$, the controller $\sigma^{\sF}_H$, and a controller that copies $\sigma$ for $H$ dates and then plays $\sW$, switching to $\sF$ against a player who leaves $\sW$: for $H=1,\dots,4$ the mark law of each differs from that of $\sigma$ by $(3/4)^H$ in total variation, and for $H=2$ the best-response values, computed by enumerating deterministic stationary deviations with a check of the optimality equations, are $0$, $-1$ and $0$. It checks the self-loop remark after Corollary~\ref{cor:semidec} for $p=1/3,1/17,1/1009$ and $p=0$, and, for Example~\ref{ex:shared}, the inequalities $z\le\frac14$ and $z+(1-z)/5\le\frac25$ on a grid of opponent probabilities with denominators $2$, $4$ and $12$, and the values $\frac25$, $\frac35$ and $-\frac25$ for fair independent opponents.
+\item \texttt{finite\_controller\_exact.py} ($504{,}239$ exact checks), written separately with other methods. It contains a general evaluator of finite public controllers: the mark law and payoffs from the chain on product states, with the closed classes of live product states given the outcome $\Never$, and each best-response value both by enumerating all deterministic stationary policies of the tester and by the linear program of Proposition~\ref{prop:eval}(b), solved by an exact simplex method whose solutions are certified by primal and dual feasible pairs with equal values. Part~A recomputes every number of Examples~\ref{ex:cutoff}, \ref{ex:coarse} and~\ref{ex:shared}, including the value $-\frac23$ of the shared bit, and, for stationary independent opponents on a grid of twelfths in Example~\ref{ex:shared}, the tester value $-2z/(1+z)$. Part~C computes, for $H=1,\dots,6,10,20$, the controllers $\sigma^{\sW}_H$ and $\sigma^{\sF}_H$ of Example~\ref{ex:cutoff}: total variation $(3/4)^H$ for both, payoff error $(3/4)^H$ and $0$, best-response values $0$ and $-1$. Part~B evaluates $360$ random games with random two-mode controllers ($810$ tester problems): enumeration and linear program agree at every product state, one stationary policy is optimal at every state, and dropping the constraint on $X^*$ changes the answer in $43$ cases. Part~D checks Lemma~\ref{lem:classifier} on $426$ sets $A$ in random games with $N=2,3$ and $H=1,2$, with the largest ratio of the squared error to $(N-1)^2\mu_0(A)$ equal to $\frac23$, and the equality of Example~\ref{ex:cutoff}(g) for $H=1,\dots,4$.
+\end{itemize}
+
+Every number that the two programs have in common agrees, and every number of Section~\ref{sec:examples} is computed by at least one of them. The programs support the numbers of Examples~\ref{ex:cutoff}--\ref{ex:shared} (for Example~\ref{ex:shared}, the minimization over opponents only for stationary opponents on a grid), Proposition~\ref{prop:eval} on the random instances, and Lemma~\ref{lem:classifier} on small instances. No program supports Theorem~\ref{thm:main}, Lemmas~\ref{lem:security}, \ref{lem:never} and~\ref{lem:good}, Lemma~\ref{lem:classifier} in general, Proposition~\ref{prop:tests}, or Corollaries~\ref{cor:semidec} and~\ref{cor:sizebound}; these rest on the written proofs.
+
+\section{What is not claimed}\label{sec:limits}
+
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+\item We do not prove existence of approximate equilibria. The input of Theorem~\ref{thm:main} is a profile; Corollary~\ref{cor:regret} transfers a regret bound that the profile already has.
+\item We give no explicit bound on the number of modes in terms of $\eta$ and no rate of approximation. The date $H$, the modules and the attribution map are obtained by limit, compactness and minimax arguments. Corollary~\ref{cor:sizebound} gives a bound that depends only on the game and $\eta$, but no value for it.
+\item The incentive statement concerns best responses at the start of the game. We do not claim subgame perfection, and we do not claim that continuation values at later histories are preserved.
+\item The executed actions must be publicly observed. Example~\ref{ex:coarse} shows that the attribution step fails when they are hidden; we do not claim that Theorem~\ref{thm:main} fails there.
+\item Profiles are in independent strategies; correlated profiles and correlation devices are not covered. The controller uses no public randomization device.
+\item The game has finitely many states and actions, bounded payoffs, and no payoff while play continues. With payoffs while play continues, bounded public memory does not suffice for approximately optimal play in the Big Match (\hyperlink{cite.hin2025}{Hansen et~al.}, \hyperlink{cite.hin2025}{2025}); nothing is claimed for games with such payoffs.
+\item Proposition~\ref{prop:tests} preserves the outcome laws of finitely many deviations fixed in advance, not of all deviations at once.
+\item Corollary~\ref{cor:semidec} gives a semidecision for strict inequalities only; it does not decide exact equalities, non-strict inequalities or infeasibility.
+\item Several ingredients are not new, as described in Sections~\ref{sec:intro} and~\ref{sec:lit}: the case of stopping games (\hyperlink{cite.bht2026}{Brice et~al.}, \hyperlink{cite.bht2026}{2026}), the case of quitting games (\hyperlink{cite.gershuni2026}{Gershuni}, \hyperlink{cite.gershuni2026}{2026}; \hyperlink{cite.atashbar2026a}{Atashbar}, \hyperlink{cite.atashbar2026a}{2026a}), the attribution lemma (\hyperlink{cite.aghss2024}{Alon et~al.}, \hyperlink{cite.aghss2024}{2024}), and a stronger form of the punishment lemma (\hyperlink{cite.atashbar2026b}{Atashbar}, \hyperlink{cite.atashbar2026b}{2026b}). The proofs in the notes of E.~Gershuni have not been verified by us, and ours do not depend on them.
+\item The programs compute the examples and finitely many instances; they do not check the general statements.
+\item The results have not yet been peer reviewed.
+\end{itemize}
+
+\section{How this work was carried out}\label{sec:how}
+
+{\sloppy The modeling work in this paper was carried out by the author with the use of two AI systems, Claude Fable~5.2 (Anthropic) and Astra~6.2 (OpenAI), inside his own AI modeling tool, Economic Modeling Studio (``The Studio''), \url{https://github.com/tatashbar/Economic-Modeling-Studio}, under the author's direction and step-by-step guidance. The author chose the problem, directed the work at each stage, decided which results to pursue and set the standards of verification. Under that direction the AI systems were used to derive and check the proofs, to write the programs, to run the computations and to draft the text. The author is responsible for the content and for any errors. The results have not yet been peer reviewed.\par}
+
+\textbf{Status of the claims:} Theorem~\ref{thm:main} is proved in Sections~\ref{sec:security} to~\ref{sec:proof}, from Lemma~\ref{lem:kuhn}, the punishment Lemma~\ref{lem:security}, the attribution Lemma~\ref{lem:classifier}, and Lemmas~\ref{lem:U} to~\ref{lem:good}. Corollary~\ref{cor:regret}, the three examples, Proposition~\ref{prop:tests}, Proposition~\ref{prop:eval} and Corollaries~\ref{cor:semidec} and~\ref{cor:sizebound} are proved in the text. The proofs contain no computer-assisted step. Lemma~\ref{lem:classifier} is a form of Theorem~2.6 of \hyperlink{cite.aghss2024}{Alon et~al.} (\hyperlink{cite.aghss2024}{2024}), and its proof follows theirs. The numbers of the examples, the evaluation of finite controllers on random instances and small instances of Lemma~\ref{lem:classifier} are also computed in exact rational arithmetic by programs. Quoted and not proved here: the results of the works discussed in Section~\ref{sec:lit}, among them the statements of the notes of E.~Gershuni, whose proofs we have not verified, and the result of \hyperlink{cite.bit2024}{Bose et~al.} (\hyperlink{cite.bit2024}{2024}) mentioned after Corollary~\ref{cor:semidec}. There is no conjecture.
+
+\textbf{Limits:} The limits are listed in Section~\ref{sec:limits}. In short: no existence result for approximate equilibria; no explicit bound on the size of the controller and no rate; best responses at the start of the game only, not subgame perfection; the executed actions must be publicly observed; independent strategies, finitely many states and actions, and no payoff while play continues; several ingredients come from earlier work; and the programs compute examples and finitely many instances.
+
+{\sloppy\textbf{Programs and saved outputs:} The programs are written in Python and are at \url{https://github.com/tatashbar/finite-memory-public-recursive-games}, in the folder \texttt{code}. The file \texttt{code/README.md} gives the command of each program, the statements that it supports and the output that it prints. The saved output of each program is in the folder \texttt{code/outputs}. Section~\ref{sec:code} describes what each program checks.\par}
+
+\begin{thebibliography}{99}
+\providecommand{\doi}[1]{doi: \href{https://doi.org/#1}{\nolinkurl{#1}}}
+
+\bibitem{aghss2024}
+N. Alon, B. Gunby, X. He, E. Shmaya, and E. Solan.
+\newblock Identifying the deviator.
+\newblock \emph{Annals of Applied Probability}, 34\penalty0 (5):\penalty0
+  4694--4708, 2024.
+\newblock \doi{10.1214/24-AAP2077}.
+
+\bibitem{akrs2024}
+G. Ashkenazi-Golan, I. Krasikov, C. Rainer, and E. Solan.
+\newblock Absorption paths and equilibria in quitting games.
+\newblock \emph{Mathematical Programming}, 203\penalty0 (1--2):\penalty0
+  735--762, 2024.
+\newblock \doi{10.1007/s10107-022-01807-6}.
+
+\bibitem{akrs2026}
+G. Ashkenazi-Golan, I. Krasikov, C. Rainer, and E. Solan.
+\newblock The {APS} approach for undiscounted quitting games.
+\newblock \emph{International Journal of Game Theory}, 55\penalty0 (1), article
+  19, 2026.
+\newblock \doi{10.1007/s00182-026-00982-6}.
+
+\bibitem{atashbar2026a}
+T. Atashbar.
+\newblock Private memory tradeoffs in quitting games.
+\newblock Part~7 of a series on quitting games, 2026a.
+\newblock \url{https://github.com/tatashbar/quitting-games-private-memory}.
+\newblock \doi{10.5281/zenodo.25078036}.
+
+\bibitem{atashbar2026b}
+T. Atashbar.
+\newblock When punishments need memory in controlled stochastic games.
+\newblock Companion paper, 2026b.
+\newblock \doi{10.5281/zenodo.25106040}.
+
+\bibitem{bit2024}
+S. Bose, R. Ibsen-Jensen, and P. Totzke.
+\newblock Bounded-memory strategies in partial-information games.
+\newblock In \emph{Proceedings of the 39th Annual ACM/IEEE Symposium on Logic
+  in Computer Science (LICS 2024)}, article 17, pages 17:1--17:14. ACM, 2024.
+\newblock \doi{10.1145/3661814.3662096}.
+
+\bibitem{bms2014}
+P. Bouyer, N. Markey, and D. Stan.
+\newblock Mixed {Nash} equilibria in concurrent terminal-reward games.
+\newblock In \emph{34th International Conference on Foundation of Software
+  Technology and Theoretical Computer Science (FSTTCS 2014)}, volume~29 of
+  \emph{LIPIcs}, pages 351--363, 2014.
+\newblock \doi{10.4230/LIPIcs.FSTTCS.2014.351}.
+
+\bibitem{bbmu2015}
+P. Bouyer, R. Brenguier, N. Markey, and M. Ummels.
+\newblock Pure {Nash} equilibria in concurrent deterministic games.
+\newblock \emph{Logical Methods in Computer Science}, 11\penalty0 (2), paper 9,
+  2015.
+\newblock \doi{10.2168/LMCS-11(2:9)2015}.
+
+\bibitem{bf2016}
+R. Brenguier and V. Forejt.
+\newblock Decidability results for multi-objective stochastic games.
+\newblock In \emph{Automated Technology for Verification and Analysis (ATVA
+  2016)}, volume 9938 of \emph{Lecture Notes in Computer Science}, pages
+  227--243. Springer, 2016.
+\newblock \doi{10.1007/978-3-319-46520-3_15}.
+
+\bibitem{bht2026}
+L. Brice, T.~A. Henzinger, and K.~S. Thejaswini.
+\newblock Algorithms for equilibria in concurrent stopping games.
+\newblock Preprint, arXiv:2607.24219, 2026.
+
+\bibitem{chen2013}
+T. Chen, V. Forejt, M. Kwiatkowska, A. Simaitis, and C. Wiltsche.
+\newblock On stochastic games with multiple objectives.
+\newblock In \emph{Mathematical Foundations of Computer Science (MFCS 2013)},
+  volume 8087 of \emph{Lecture Notes in Computer Science}, pages 266--277.
+  Springer, 2013.
+\newblock \doi{10.1007/978-3-642-40313-2_25}.
+
+\bibitem{everett1957}
+H. Everett.
+\newblock Recursive games.
+\newblock In M. Dresher, A.~W. Tucker, and P. Wolfe, editors,
+  \emph{Contributions to the Theory of Games, Volume III}, volume~39 of
+  \emph{Annals of Mathematics Studies}, pages 47--78. Princeton University
+  Press, 1957.
+\newblock \doi{10.1515/9781400882151-004}.
+
+\bibitem{fs2023}
+J. Flesch and E. Solan.
+\newblock Equilibrium in two-player stochastic games with shift-invariant
+  payoffs.
+\newblock \emph{Journal de Math\'ematiques Pures et Appliqu\'ees}, 179:\penalty0
+  68--122, 2023.
+\newblock \doi{10.1016/j.matpur.2023.09.002}.
+
+\bibitem{gershuni2026}
+E. Gershuni.
+\newblock Notes in the GitHub repository elazarg/UniformEquilibrium, files
+  \nolinkurl{math/archive/QUANTILE_CLOCK_COMPRESSION.md} (Sections 1--4 and 6),
+  \nolinkurl{math/arch/STATE_TOPOLOGIES_AND_APPROXIMATION.md} (Section 2) and
+  \nolinkurl{math/arch/DECIDE_CONTROLLER_TESTER.md}, at commit 61bf457, 2
+  October 2026.
+\newblock \url{https://github.com/elazarg/UniformEquilibrium}.
+
+\bibitem{gimbert2016}
+H. Gimbert, J. Renault, S. Sorin, X. Venel, and W. Zielonka.
+\newblock On values of repeated games with signals.
+\newblock \emph{Annals of Applied Probability}, 26\penalty0 (1):\penalty0
+  402--424, 2016.
+\newblock \doi{10.1214/14-AAP1095}.
+
+\bibitem{hin2021}
+K.~A. Hansen, R. Ibsen-Jensen, and A. Neyman.
+\newblock Absorbing games with a clock and two bits of memory.
+\newblock \emph{Games and Economic Behavior}, 128:\penalty0 213--230, 2021.
+\newblock \doi{10.1016/j.geb.2021.04.008}.
+
+\bibitem{hin2025}
+K.~A. Hansen, R. Ibsen-Jensen, and A. Neyman.
+\newblock Stochastic games with limited public memory.
+\newblock Preprint, arXiv:2505.02623, 2025.
+
+\bibitem{ks1988}
+E. Kalai and W. Stanford.
+\newblock Finite rationality and interpersonal complexity in repeated games.
+\newblock \emph{Econometrica}, 56\penalty0 (2):\penalty0 397--410, 1988.
+\newblock \doi{10.2307/1911078}.
+
+\bibitem{main2024}
+J.~C.~A. Main.
+\newblock Arena-independent memory bounds for {Nash} equilibria in reachability
+  games.
+\newblock In \emph{41st International Symposium on Theoretical Aspects of
+  Computer Science (STACS 2024)}, volume 289 of \emph{LIPIcs}, pages
+  50:1--50:18, 2024.
+\newblock \doi{10.4230/LIPIcs.STACS.2024.50}.
+
+\bibitem{neyman2003}
+A. Neyman.
+\newblock Stochastic games: existence of the minmax.
+\newblock In A. Neyman and S. Sorin, editors, \emph{Stochastic Games and
+  Applications}, volume 570 of \emph{NATO Science Series C}, pages 173--193.
+  Kluwer, 2003.
+\newblock \doi{10.1007/978-94-010-0189-2_11}.
+
+\bibitem{rsv2003}
+D. Rosenberg, E. Solan, and N. Vieille.
+\newblock The {MaxMin} value of stochastic games with imperfect monitoring.
+\newblock \emph{International Journal of Game Theory}, 32\penalty0
+  (1):\penalty0 133--150, 2003.
+\newblock \doi{10.1007/s001820300150}.
+
+\bibitem{sv2002}
+E. Solan and N. Vieille.
+\newblock Correlated equilibrium in stochastic games.
+\newblock \emph{Games and Economic Behavior}, 38\penalty0 (2):\penalty0
+  362--399, 2002.
+\newblock \doi{10.1006/game.2001.0887}.
+
+\bibitem{uw2011}
+M. Ummels and D. Wojtczak.
+\newblock The complexity of {Nash} equilibria in stochastic multiplayer games.
+\newblock \emph{Logical Methods in Computer Science}, 7\penalty0 (3), paper 20,
+  2011.
+\newblock \doi{10.2168/LMCS-7(3:20)2011}.
+
+\bibitem{vieille2000a}
+N. Vieille.
+\newblock Two-player stochastic games {I}: A reduction.
+\newblock \emph{Israel Journal of Mathematics}, 119\penalty0 (1):\penalty0
+  55--91, 2000a.
+\newblock \doi{10.1007/BF02810663}.
+
+\bibitem{vieille2000b}
+N. Vieille.
+\newblock Two-player stochastic games {II}: The case of recursive games.
+\newblock \emph{Israel Journal of Mathematics}, 119\penalty0 (1):\penalty0
+  93--126, 2000b.
+\newblock \doi{10.1007/BF02810664}.
+
+\end{thebibliography}
+
+\end{document}
